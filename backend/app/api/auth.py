@@ -46,11 +46,13 @@ def register(body: schemas.Register, request: Request, response: Response, db: S
     return public(user, db)
 
 
-@router.post("/login", dependencies=[Depends(security.rate_limit("login", 10, 300))])
+@router.post("/login", dependencies=[Depends(security.rate_limit("login", 100, 300))])
 def login(body: schemas.Login, request: Request, response: Response, db: Session = Depends(get_db)):
+    attempts = security.check_login_limit(request, body.email)
     user = db.scalar(select(User).where(func.lower(User.email) == body.email.lower()))
     valid = security.verify_password(body.password, user.password_hash if user else security.DUMMY_HASH)
     if not user or not valid or not user.is_active:
+        security.record_failed_login(attempts)
         security.audit(db, None, "login.failed", "user", user.id if user else None, request)
         db.commit()
         raise HTTPException(401, "Incorrect email or password")

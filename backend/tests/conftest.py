@@ -12,11 +12,11 @@ os.environ["SECRET_KEY"] = "test-only-secret-key-0123456789abcdef"
 os.environ["STORAGE_DIR"] = tempfile.mkdtemp()
 os.environ["LLM_PROVIDER"] = "none"
 
-from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy import select, text  # noqa: E402
 
+from alembic import command  # noqa: E402
 from app import security  # noqa: E402
 from app.db import get_engine, get_sessionmaker  # noqa: E402
 from app.main import app  # noqa: E402

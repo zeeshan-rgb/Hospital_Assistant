@@ -20,6 +20,10 @@ export function CommandPalette({ open, onClose, role, items, actions }:
   useEffect(() => {
     if (!open) { dialog.current?.close(); return; }
     dialog.current?.showModal(); setQuery(""); setActive(0);
+  }, [open]);
+  const serverQuery = role === "admin" ? query : "";
+  useEffect(() => {
+    if (!open) return;
     const go = (href: string) => () => router.push(href);
     const load = async () => {
       const found: Command[] = [];
@@ -27,12 +31,14 @@ export function CommandPalette({ open, onClose, role, items, actions }:
         found.push({ group: "Doctors", label: d.name, hint: [d.specialization, d.department].filter(Boolean).join(" · "), run: go(`/patient/appointments?doctor=${d.id}`) });
       if (role === "doctor") for (const p of await api<{ id: number; name: string }[]>("/doctor/patients"))
         found.push({ group: "Patients", label: p.name, run: go(`/doctor/patients/${p.id}`) });
-      if (role === "admin") for (const u of await api<{ name: string; email: string; role: string }[]>("/admin/users"))
+      if (role === "admin" && serverQuery.trim()) for (const u of await api<{ name: string; email: string; role: string }[]>(`/admin/users?limit=12&q=${encodeURIComponent(serverQuery.trim().split(/\s+/)[0])}`))
         found.push({ group: "People", label: u.name, hint: `${u.role} · ${u.email}`, run: go(`/admin/users?q=${encodeURIComponent(u.email)}`) });
-      setRecords(found);
+      return found;
     };
-    load().catch(() => setRecords([]));
-  }, [open, role, router]);
+    let stale = false;
+    load().then((found) => { if (!stale) setRecords(found); }).catch(() => { if (!stale) setRecords([]); });
+    return () => { stale = true; };
+  }, [open, role, router, serverQuery]);
 
   const results = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);

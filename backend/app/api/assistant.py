@@ -9,7 +9,7 @@ from ..db import get_db
 from ..models import AIMessage, AISession, Patient
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
-limited = [Depends(security.rate_limit("assistant", 30, 60))]
+limited = [Depends(security.rate_limit("assistant", 30, 60, per_user=True))]
 
 
 def own(db: Session, patient: Patient, session_id: int) -> AISession:
@@ -68,7 +68,8 @@ def chat(session_id: int, body: schemas.ChatIn, patient: Patient = Depends(secur
 def symptom_guidance(body: schemas.SymptomIn, patient: Patient = Depends(security.current_patient)):
     """Collects details for a doctor. It does not classify risk or suggest a cause."""
     emergency = safety.is_emergency(body.description)
-    summary = f"Symptoms: {body.description}\nDuration: {body.duration_days} day(s)\nSelf-rated severity: {body.severity}"
+    summary = (f"Symptoms: {body.description}\nDuration: {body.duration_days} day(s)\n"
+               f"Self-rated severity: {body.severity}")
     return {
         "emergency": emergency,
         "message": safety.MESSAGES["emergency"][body.language] if emergency else

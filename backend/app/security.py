@@ -84,17 +84,50 @@ def audit(db: Session, actor: User | None, action: str, entity: str = "", entity
 _hits: dict[str, deque] = defaultdict(deque)
 
 
-def rate_limit(name: str, limit: int, seconds: int):
+def _window(key: str, seconds: int) -> deque:
+    q, oldest = _hits[key], time.monotonic() - seconds
+    while q and q[0] <= oldest:
+        q.popleft()
+    return q
+
+
+def _too_many() -> HTTPException:
+    return HTTPException(429, "Too many requests. Please wait and try again.")
+
+
+def caller(request: Request) -> str:
+    """The signed-in account when there is one, so users behind one proxy do not share a limit."""
+    try:
+        claims = jwt.decode(request.cookies.get(COOKIE, ""), get_settings().secret_key, ["HS256"])
+        return f"user-{claims['sub']}"
+    except (jwt.PyJWTError, KeyError):
+        return client_ip(request)
+
+
+def rate_limit(name: str, limit: int, seconds: int, per_user: bool = False):
     """Per-process sliding window; a multi-process deployment needs a shared store."""
     def dep(request: Request):
-        key = f"{name}:{client_ip(request)}"
-        q, t = _hits[key], time.monotonic()
-        while q and q[0] <= t - seconds:
-            q.popleft()
+        q = _window(f"{name}:{caller(request) if per_user else client_ip(request)}", seconds)
         if len(q) >= limit:
-            raise HTTPException(429, "Too many requests. Please wait and try again.")
-        q.append(t)
+            raise _too_many()
+        q.append(time.monotonic())
     return dep
+
+
+FAILED_LOGINS, LOGIN_WINDOW = 10, 300
+
+
+def check_login_limit(request: Request, email: str) -> str:
+    """Only failures count, per address and account, so ordinary sign-ins never lock anyone out.
+    Returns the key to pass to record_failed_login."""
+    key = f"login-failed:{client_ip(request)}:{email.lower()}"
+    if len(_window(key, LOGIN_WINDOW)) >= FAILED_LOGINS:
+        raise _too_many()
+    return key
+
+
+def record_failed_login(key: str) -> None:
+    _hits[key].append(time.monotonic())
 
 
 def reset_rate_limits() -> None:

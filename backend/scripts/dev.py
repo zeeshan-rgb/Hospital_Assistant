@@ -3,8 +3,9 @@ import os
 import sys
 
 import uvicorn
-from alembic import command
 from alembic.config import Config
+
+from alembic import command
 
 from .devdb import start
 

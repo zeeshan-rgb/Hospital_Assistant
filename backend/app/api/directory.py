@@ -30,6 +30,6 @@ def doctors(department_id: int | None = None, db: Session = Depends(get_db)):
 @router.get("/doctors/{doctor_id}/slots")
 def slots(doctor_id: int, day: date, db: Session = Depends(get_db)):
     doctor = db.get(Doctor, doctor_id)
-    if not doctor or not doctor.is_approved:
+    if not doctor or not doctor.is_approved or not doctor.user.is_active:
         return []
     return [{"starts_at": s, "ends_at": e} for s, e in day_slots(db, doctor_id, day)]

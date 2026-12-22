@@ -2,15 +2,25 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import schemas, security
 from ..db import get_db
-from ..models import (Appointment, Availability, Consultation, Department, Doctor, Handover, MedicalRecord,
-                      MedicationReminder, Patient, Prescription)
+from ..models import (
+    Appointment,
+    Availability,
+    Consultation,
+    Department,
+    Doctor,
+    Handover,
+    MedicalRecord,
+    MedicationReminder,
+    Patient,
+    Prescription,
+)
 from ..services.appointments import notify
-from .common import (appointment_out, consultation_out, doctor_out, has_consent, record_out,
-                     require_relationship)
+from .common import appointment_out, consultation_out, doctor_out, has_consent, record_out, require_relationship
 
 router = APIRouter(prefix="/doctor", tags=["doctor"])
 
@@ -44,7 +54,7 @@ def set_availability(windows: list[schemas.Window], doctor: Doctor = Depends(sec
                      db: Session = Depends(get_db)):
     """Replaces the weekly schedule. Existing appointments are kept."""
     ordered = sorted(windows, key=lambda w: (w.weekday, w.start_time))
-    if any(a.weekday == b.weekday and b.start_time < a.end_time for a, b in zip(ordered, ordered[1:])):
+    if any(a.weekday == b.weekday and b.start_time < a.end_time for a, b in zip(ordered, ordered[1:], strict=False)):
         raise HTTPException(422, "Schedule windows on the same day must not overlap")
     db.execute(delete(Availability).where(Availability.doctor_id == doctor.id))
     db.add_all(Availability(doctor_id=doctor.id, **w.model_dump()) for w in ordered)
@@ -99,7 +109,11 @@ def consult(appointment_id: int, body: schemas.ConsultationIn, request: Request,
         raise HTTPException(409, "A consultation cannot be recorded before the appointment time")
     consultation = Consultation(appointment_id=appt.id, notes=body.notes, patient_summary=body.patient_summary)
     db.add(consultation)
-    db.flush()
+    try:
+        db.flush()
+    except IntegrityError:  # another request saved this appointment's consultation first
+        db.rollback()
+        raise HTTPException(409, "This appointment is already closed")
     for item in body.prescriptions:
         prescription = Prescription(consultation_id=consultation.id, **item.model_dump(exclude={"times"}))
         db.add(prescription)

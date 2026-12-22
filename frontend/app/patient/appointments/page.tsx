@@ -1,15 +1,16 @@
 "use client";
+import { Pager } from "@/components/Pager";
 import { useEffect, useState } from "react";
 import { useFeedback } from "@/components/feedback";
 import { Badge, Empty, ErrorNote, Load, Note, Page } from "@/components/ui";
-import { api, clock, today, useApi, when } from "@/lib/api";
+import { api, clock, today, PAGE_SIZE, useApi, usePaged, when } from "@/lib/api";
 import type { Appointment, Department, Doctor } from "@/lib/types";
 
 export default function Appointments() {
   const departments = useApi<Department[]>("/departments");
   const [department, setDepartment] = useState("");
   const doctors = useApi<Doctor[]>(`/doctors${department ? `?department_id=${department}` : ""}`);
-  const mine = useApi<Appointment[]>("/appointments");
+  const mine = usePaged<Appointment>("/appointments");
   const [doctor, setDoctor] = useState("");
   const [day, setDay] = useState(today());
   const slots = useApi<{ starts_at: string }[]>(doctor && day ? `/doctors/${doctor}/slots?day=${day}` : null);
@@ -80,6 +81,7 @@ export default function Appointments() {
             ))}</tbody>
           </table></div>
         )}</Load>
+        <Pager page={mine.page} size={PAGE_SIZE} total={mine.total} onPage={mine.setPage} />
       </section>
     </Page>
   );

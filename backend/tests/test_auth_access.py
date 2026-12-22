@@ -1,5 +1,6 @@
-from app.models import AuditLog
 from sqlalchemy import select
+
+from app.models import AuditLog
 
 from .conftest import book, client, free_slot, register, signed_in
 

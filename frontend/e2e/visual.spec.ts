@@ -67,3 +67,12 @@ test("command palette, theme, sidebar and confirm dialog work", async ({ page })
   await page.getByRole("button", { name: /Notifications/ }).click();
   await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
 });
+
+test("long lists are paged", async ({ page }) => {
+  await signIn(page, "admin@demo.example.com");
+  await page.goto("/admin/audit");  // every run adds sign-in events, so there is more than one page
+  const pages = page.getByRole("navigation", { name: "Pages" });
+  await expect(pages.getByText(/^1–25 of \d+$/)).toBeVisible();
+  await pages.getByRole("button", { name: "Next" }).click();
+  await expect(pages.getByText(/^26–/)).toBeVisible();
+});

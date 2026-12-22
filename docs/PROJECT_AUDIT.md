@@ -39,3 +39,12 @@ Finding 1 was fixed in Phase 1.
 
 The original university report has not been provided; requirements come from the owner's roadmap and
 upgrade prompts. Knowledge documents are demonstration text, not clinically reviewed.
+
+## Phase 2 update (2026-12-23)
+
+Fixed: findings 2, 3, 4, 5 and 14. Finding 13: ESLint and Ruff added; component tests are still missing.
+Finding 8: each extracted row now stores its page rectangle (`box`, inside the existing extraction JSON);
+reports uploaded before this change have none. A separate extraction table waits for Phase 5.
+
+Checks: 124 backend tests, 7 browser tests (6 in one run, the journey rerun after correcting its
+assertion), Ruff and ESLint clean.

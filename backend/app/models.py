@@ -1,8 +1,7 @@
 from datetime import date, datetime, time, timezone
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import (JSON, CheckConstraint, Date, DateTime, ForeignKey, Index, String, Text,
-                        Time, UniqueConstraint)
+from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, Index, String, Text, Time, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base

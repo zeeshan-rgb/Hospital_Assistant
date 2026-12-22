@@ -29,7 +29,7 @@ def sample_report(path: Path) -> None:
     c.drawString(60, 765, "Patient: Demo Patient")
     c.drawString(60, 748, "Report Date: 20-12-2026")
     for y, row in [(715, ("Test", "Result", "Unit", "Reference Range"))] + [(695 - 20 * i, r) for i, r in enumerate(SAMPLE_ROWS)]:
-        for x, cell in zip((60, 250, 330, 430), row):
+        for x, cell in zip((60, 250, 330, 430), row, strict=True):
             c.drawString(x, y, cell)
     c.save()
 

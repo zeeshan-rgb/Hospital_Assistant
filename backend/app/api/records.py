@@ -39,7 +39,7 @@ def list_records(patient: Patient = Depends(security.current_patient), db: Sessi
     return [record_out(r) for r in rows]
 
 
-@router.post("", status_code=201, dependencies=[Depends(security.rate_limit("upload", 20, 600))])
+@router.post("", status_code=201, dependencies=[Depends(security.rate_limit("upload", 20, 600, per_user=True))])
 def upload(file: UploadFile, request: Request, patient: Patient = Depends(security.current_patient),
            db: Session = Depends(get_db)):
     s = get_settings()

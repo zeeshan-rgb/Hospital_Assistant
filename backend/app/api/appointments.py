@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -9,6 +9,7 @@ from ..db import get_db
 from ..models import Appointment, Doctor, Patient, User
 from ..services import appointments as svc
 from .common import appointment_out
+from .paging import Page
 
 router = APIRouter(prefix="/appointments", tags=["appointments"])
 
@@ -41,8 +42,10 @@ def tell_both(db: Session, appt: Appointment, verb: str) -> None:
 
 
 @router.get("")
-def list_appointments(user: User = Depends(security.current_user), db: Session = Depends(get_db)):
-    rows = db.scalars(scoped(db, user).order_by(Appointment.starts_at.desc()).limit(200)).unique()
+def list_appointments(response: Response, limit: int | None = None, offset: int = 0,
+                      user: User = Depends(security.current_user), db: Session = Depends(get_db)):
+    query = scoped(db, user).order_by(Appointment.starts_at.desc(), Appointment.id.desc())
+    rows = db.scalars(Page(200).apply(db, response, query, limit, offset)).unique()
     return [appointment_out(a) for a in rows]
 
 

@@ -1,15 +1,16 @@
 "use client";
+import { Pager } from "@/components/Pager";
 import { useEffect, useState } from "react";
 import { useFeedback } from "@/components/feedback";
 import { ErrorNote, Load, Page } from "@/components/ui";
-import { api, useApi } from "@/lib/api";
+import { api, PAGE_SIZE, usePaged } from "@/lib/api";
 
 type Row = { id: number; name: string; email: string; role: string; is_active: boolean; doctor_id: number | null; approved: boolean | null; registration_no: string | null };
 
 export default function Users() {
-  const users = useApi<Row[]>("/admin/users");
-  const [error, setError] = useState("");
   const [query, setQuery] = useState("");
+  const users = usePaged<Row>("/admin/users", query.trim() ? `q=${encodeURIComponent(query.trim())}` : "");
+  const [error, setError] = useState("");
   const { confirm } = useFeedback();
   useEffect(() => { setQuery(new URLSearchParams(location.search).get("q") ?? ""); }, []);
   async function toggle(u: Row) {
@@ -26,10 +27,10 @@ export default function Users() {
       <ErrorNote message={error} />
       <input type="search" aria-label="Filter users" className="input max-w-sm" placeholder="Filter by name, email or role" value={query} onChange={(e) => setQuery(e.target.value)} />
       <section className="card overflow-x-auto">
-        <Load {...users}>{(rows) => (
+        <Load {...users}>{(rows) => rows.length === 0 ? <p className="muted py-4 text-center">No matching users.</p> : (
           <table className="stack">
             <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody>{rows.filter((u) => `${u.name} ${u.email} ${u.role}`.toLowerCase().includes(query.toLowerCase())).map((u) => (
+            <tbody>{rows.map((u) => (
               <tr key={u.id}><td>{u.name}</td><td>{u.email}</td><td>{u.role}{u.registration_no && <span className="muted block">{u.registration_no}</span>}</td>
                 <td>{!u.is_active ? "Deactivated" : u.approved === false ? "Awaiting approval" : "Active"}</td>
                 <td><div className="flex gap-2">
@@ -39,6 +40,7 @@ export default function Users() {
             ))}</tbody>
           </table>
         )}</Load>
+        <Pager page={users.page} size={PAGE_SIZE} total={users.total} onPage={users.setPage} />
       </section>
     </Page>
   );

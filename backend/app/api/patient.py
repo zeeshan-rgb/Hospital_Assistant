@@ -7,8 +7,21 @@ from sqlalchemy.orm import Session
 from .. import schemas, security
 from ..config import get_settings
 from ..db import get_db
-from ..models import (AIMessage, AISession, Appointment, Consent, Consultation, Doctor, Handover,
-                      MedicalRecord, MedicationReminder, Notification, Patient, Prescription, User)
+from ..models import (
+    AIMessage,
+    AISession,
+    Appointment,
+    Consent,
+    Consultation,
+    Doctor,
+    Handover,
+    MedicalRecord,
+    MedicationReminder,
+    Notification,
+    Patient,
+    Prescription,
+    User,
+)
 from ..services.appointments import tz
 from .common import appointment_out, consultation_out, record_out
 

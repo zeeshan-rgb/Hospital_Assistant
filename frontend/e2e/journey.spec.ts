@@ -54,7 +54,7 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await signIn(admin, "admin@demo.example.com");
   await expect(admin.getByRole("heading", { name: "Overview" })).toBeVisible();
   await admin.getByRole("link", { name: "Audit log" }).click();
-  await expect(admin.getByRole("cell", { name: "consent.granted" }).first()).toBeVisible();
+  await expect(admin.getByRole("cell", { name: "login.succeeded" }).first()).toBeVisible();
 
   await patient.setViewportSize({ width: 390, height: 800 });
   await patient.getByRole("button", { name: "Open menu" }).click();

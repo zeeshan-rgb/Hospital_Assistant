@@ -1,7 +1,7 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, model_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 Language = Literal["en", "hi", "te"]
 Password = Field(min_length=10, max_length=128)
@@ -28,6 +28,14 @@ class PatientProfile(BaseModel):
     gender: str | None = Field(None, max_length=20)
     phone: str | None = Field(None, max_length=20, pattern=r"^\+?[0-9 \-]{7,20}$")
     preferred_language: Language = "en"
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def plausible_birth(cls, value: date | None) -> date | None:
+        # One day of slack: the server clock may still be on yesterday when the hospital is not.
+        if value and not date(1900, 1, 1) <= value <= date.today() + timedelta(days=1):
+            raise ValueError("Enter a date of birth between 1900 and today")
+        return value
 
 
 class DoctorProfile(BaseModel):

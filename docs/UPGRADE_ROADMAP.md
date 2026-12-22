@@ -6,7 +6,7 @@ Each phase ends with tests run, documents updated and a commit, then a review by
 | --- | --- | --- |
 | 0 | Audit, gap analysis, target architecture | Done |
 | 1 | Design system, app shell, landing and sign-in | Done |
-| 2 | Backend foundation: fixes, pagination, extraction model | Next |
+| 2 | Backend foundation: fixes, pagination, extraction positions, linting | Done |
 | 3 | Patient Intelligence Hub | |
 | 4 | Doctor Copilot | |
 | 5 | Medical Document Lab | |

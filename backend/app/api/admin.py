@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -7,6 +7,7 @@ from .. import schemas, security
 from ..db import get_db
 from ..models import AIMessage, Appointment, AuditLog, Department, Doctor, MedicalRecord, User
 from ..services.appointments import notify
+from .paging import Page
 
 admin_only = security.require_role("admin")
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(admin_only)])
@@ -14,7 +15,9 @@ router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(admin_
 
 @router.get("/stats")
 def stats(db: Session = Depends(get_db)):
-    count = lambda model, *where: db.scalar(select(func.count()).select_from(model).where(*where))
+    def count(model, *where):
+        return db.scalar(select(func.count()).select_from(model).where(*where))
+
     by_status = dict(db.execute(select(Appointment.status, func.count()).group_by(Appointment.status)).all())
     return {"patients": count(User, User.role == "patient"), "doctors": count(Doctor, Doctor.is_approved),
             "pending_doctors": count(Doctor, ~Doctor.is_approved), "records": count(MedicalRecord),
@@ -23,13 +26,18 @@ def stats(db: Session = Depends(get_db)):
 
 
 @router.get("/users")
-def users(db: Session = Depends(get_db)):
+def users(response: Response, q: str = "", limit: int | None = None, offset: int = 0,
+          db: Session = Depends(get_db)):
+    query = select(User).order_by(User.id.desc())
+    if term := q.strip():
+        query = query.where(or_(*(column.icontains(term, autoescape=True)
+                                  for column in (User.full_name, User.email, User.role))))
     doctors = {d.user_id: d for d in db.scalars(select(Doctor)).unique()}
     return [{"id": u.id, "name": u.full_name, "email": u.email, "role": u.role, "is_active": u.is_active,
              "doctor_id": doctors[u.id].id if u.id in doctors else None,
              "approved": doctors[u.id].is_approved if u.id in doctors else None,
              "registration_no": doctors[u.id].registration_no if u.id in doctors else None}
-            for u in db.scalars(select(User).order_by(User.id.desc()).limit(500))]
+            for u in db.scalars(Page(500).apply(db, response, query, limit, offset))]
 
 
 @router.post("/doctors/{doctor_id}/approve")
@@ -74,8 +82,8 @@ def add_department(body: schemas.DepartmentIn, request: Request, admin: User = D
 
 
 @router.get("/audit")
-def audit_log(limit: int = 100, db: Session = Depends(get_db)):
-    rows = db.execute(select(AuditLog, User.full_name).outerjoin(User, User.id == AuditLog.actor_id)
-                      .order_by(AuditLog.id.desc()).limit(max(1, min(limit, 500))))
+def audit_log(response: Response, limit: int | None = None, offset: int = 0, db: Session = Depends(get_db)):
+    query = select(AuditLog, User.full_name).outerjoin(User, User.id == AuditLog.actor_id).order_by(AuditLog.id.desc())
+    rows = db.execute(Page(100).apply(db, response, query, limit, offset))
     return [{"id": a.id, "at": a.created_at, "actor": name, "action": a.action, "entity": a.entity,
              "entity_id": a.entity_id, "ip": a.ip} for a, name in rows]

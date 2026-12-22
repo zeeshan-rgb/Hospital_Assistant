@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
+import { Pager } from "@/components/Pager";
 import { useFeedback } from "@/components/feedback";
 import { Badge, Empty, Load, Page } from "@/components/ui";
-import { api, useApi, when } from "@/lib/api";
+import { api, PAGE_SIZE, usePaged, when } from "@/lib/api";
 import type { Appointment } from "@/lib/types";
 
 export default function DoctorHome() {
-  const appointments = useApi<Appointment[]>("/appointments");
+  const appointments = usePaged<Appointment>("/appointments");
   const { confirm, attempt } = useFeedback();
   async function cancel(id: number) {
     if (!(await confirm({ title: "Cancel this appointment?", body: "The patient will be notified.", action: "Cancel appointment", danger: true }))) return;
@@ -28,6 +29,7 @@ export default function DoctorHome() {
             ))}</tbody>
           </table></div>
         )}</Load>
+        <Pager page={appointments.page} size={PAGE_SIZE} total={appointments.total} onPage={appointments.setPage} />
       </section>
           </Page>
   );

@@ -10,7 +10,7 @@ from fastapi import HTTPException
 from ..config import get_settings
 
 NUMBER = r"[<>]?\s?\d+(?:[.,]\d+)*"
-RANGE = rf"(?:\d+(?:[.,]\d+)*\s?(?:-|–|to)\s?\d+(?:[.,]\d+)*|(?:<|>|<=|>=|≤|≥|upto|up to)\s?\d+(?:[.,]\d+)*)"
+RANGE = r"(?:\d+(?:[.,]\d+)*\s?(?:-|–|to)\s?\d+(?:[.,]\d+)*|(?:<|>|<=|>=|≤|≥|upto|up to)\s?\d+(?:[.,]\d+)*)"
 UNIT = r"(?:%|[A-Za-zµμ/^*0-9.]*[A-Za-zµμ/%][A-Za-zµμ/^*0-9.²³]*)"
 ROW = re.compile(rf"^(?P<name>[A-Za-z][A-Za-z0-9 ()\-/,.'+]{{1,60}}?)\s*[:\s]\s*(?P<value>{NUMBER}|Positive|Negative|Reactive|Non[- ]Reactive)"
                  rf"(?:\s+(?P<unit>(?!{RANGE}){UNIT}))?(?:\s+\(?(?P<range>{RANGE})\)?)?\s*$", re.IGNORECASE)
@@ -21,8 +21,9 @@ LAB_UNIT = re.compile(r".*[/%].*|[munp]?g|[mu]?mol|fl|pg|m?iu|u|cumm|lakhs?|mmhg
 NOT_TESTS = re.compile(r"^(page|age|date|report|collect|sample|patient|name|phone|id|uhid|ref|lab no|mr)\b", re.IGNORECASE)
 
 
-def rows_from_words(words: list[tuple]) -> list[str]:
-    """Rebuild visual rows, so that table cells on one line are read together."""
+def rows_from_words(words: list[tuple]) -> list[tuple[str, tuple[float, float, float, float]]]:
+    """Rebuild visual rows, so that table cells on one line are read together.
+    Each row is its text and the rectangle around it, in page coordinates."""
     rows: list[list[tuple]] = []
     for w in sorted(words, key=lambda w: ((w[1] + w[3]) / 2, w[0])):
         mid = (w[1] + w[3]) / 2
@@ -30,7 +31,17 @@ def rows_from_words(words: list[tuple]) -> list[str]:
             rows[-1].append(w)
         else:
             rows.append([w])
-    return [" ".join(w[4] for w in sorted(r, key=lambda w: w[0])) for r in rows]
+    return [(" ".join(w[4] for w in sorted(r, key=lambda w: w[0])),
+             (min(w[0] for w in r), min(w[1] for w in r), max(w[2] for w in r), max(w[3] for w in r)))
+            for r in rows]
+
+
+def on_page(page: pymupdf.Page, box: tuple) -> list[float]:
+    """The rectangle as fractions of the page as displayed, so a viewer can highlight it at any zoom."""
+    r = pymupdf.Rect(box) * page.rotation_matrix
+    size = page.rect
+    return [round(min(1.0, max(0.0, v)), 4)
+            for v in (r.x0 / size.width, r.y0 / size.height, r.x1 / size.width, r.y1 / size.height)]
 
 
 def parse_line(line: str, page: int, ocr: bool) -> dict | None:
@@ -71,8 +82,8 @@ def extract(doc: pymupdf.Document) -> tuple[str, dict]:
                 unread.append(number)
                 continue
         lines = rows_from_words(words)
-        texts.extend(lines)
-        tests.extend(t for line in lines if (t := parse_line(line, number, ocr)))
+        texts.extend(text for text, _ in lines)
+        tests.extend({**t, "box": on_page(page, box)} for text, box in lines if (t := parse_line(text, number, ocr)))
         if ocr:
             warnings.append(f"Page {number} was scanned and read with OCR. Check every value against the original.")
     if unread:
