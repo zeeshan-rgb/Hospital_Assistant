@@ -1,0 +1,69 @@
+# System architecture
+
+```mermaid
+flowchart LR
+  B[Browser: patient, doctor, admin] --> W[Next.js web app]
+  W -- /api proxy --> A[FastAPI: auth, hospital workflows]
+  A --> S[AI layer: safety, retrieval, answer]
+  A --> D[(PostgreSQL + pgvector)]
+  S --> D
+  S -. optional .-> G[Groq API]
+  A --> F[(PDF storage)]
+```
+
+## Assistant pipeline
+
+1. Deterministic emergency rules (English, Hindi, Telugu). A match returns the emergency message.
+2. Deterministic restricted-request rules (diagnosis, medicine, dose). A match returns a refusal.
+3. Non-ASCII questions are translated to English for retrieval (needs Groq); rules run again.
+4. pgvector returns candidates; a word-coverage gate drops weak matches. None left: abstain.
+5. Groq answers from those passages with a strict JSON schema. An answer citing no retrieved passage
+   is discarded. Without Groq, or on failure, the best passage is quoted.
+
+Citation checking proves a cited passage was retrieved; it does **not** prove every sentence of a
+generated answer is supported by it.
+
+## Database
+
+```mermaid
+erDiagram
+  users ||--o| patients : has
+  users ||--o| doctors : has
+  departments ||--o{ doctors : groups
+  doctors ||--o{ availability : offers
+  patients ||--o{ appointments : books
+  doctors ||--o{ appointments : attends
+  appointments ||--o| consultations : produces
+  consultations ||--o{ prescriptions : contains
+  prescriptions ||--o{ medication_reminders : schedules
+  patients ||--o{ medical_records : uploads
+  patients ||--o{ consents : grants
+  patients ||--o{ handovers : sends
+  patients ||--o{ ai_sessions : starts
+  ai_sessions ||--o{ ai_messages : contains
+  knowledge_documents ||--o{ knowledge_chunks : split_into
+  users ||--o{ notifications : receives
+  users ||--o{ audit_logs : acts
+```
+
+Overlapping appointments for a doctor or a patient are rejected by two exclusion constraints.
+
+## Choices
+
+- Modular monolith; AI code in `backend/app/ai`.
+- Embeddings are offline word/trigram hashing: no model download, but it matches wording, not meaning.
+- UI uses a few local Tailwind components rather than shadcn/ui.
+- Rate limiting is in memory, so run one API process.
+
+## FHIR R4 mapping (design only, no ABDM integration)
+
+| Table | FHIR resource |
+| --- | --- |
+| patients | Patient |
+| doctors | Practitioner |
+| departments | Organization |
+| appointments | Appointment |
+| consultations | Encounter |
+| medical_records | DiagnosticReport |
+| extracted tests | Observation |
+| prescriptions | MedicationRequest |

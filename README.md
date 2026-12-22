@@ -1,0 +1,105 @@
+# AI Hospital Assistant
+
+An academic major project: a hospital platform with patient, doctor and admin portals, appointment
+booking, medical report extraction and a source-grounded health education assistant.
+
+**It is not a medical device.** It does not diagnose, triage or prescribe. Use synthetic data only.
+
+## Run locally (no Docker needed)
+
+Needs Python 3.11 and Node 20 or newer. Keep the project in a short path such as `D:\Hospital_Assistant`.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r backend\requirements-dev.txt
+npm --prefix frontend install
+Copy-Item .env.example .env
+```
+
+Start the API (database, migrations and demo data are set up automatically):
+
+```powershell
+.\.venv\Scripts\python backend\run.py
+```
+
+In a second terminal, start the web app:
+
+```powershell
+npm --prefix frontend run build
+```
+
+```powershell
+npm --prefix frontend start
+```
+
+Open http://localhost:3000. API documentation is at http://localhost:8010/api/docs.
+
+### Demo accounts (synthetic, local only)
+
+Password for all: `Demo-Pass-2026!`
+
+| Role | Email |
+| --- | --- |
+| Patient | patient@demo.example.com |
+| Doctor | asha@demo.example.com, imran@demo.example.com |
+| Admin | admin@demo.example.com |
+
+A sample report for upload is at `data/synthetic_seed_data/sample_lab_report.pdf`.
+
+## Language model (Groq)
+
+Put your key in `.env` as `GROQ_API_KEY=...` and restart the API. The model is `openai/gpt-oss-120b`;
+change it with `LLM_MODEL` (it must support strict JSON schema output). Without a key the assistant
+quotes passages from the knowledge base, in English. Questions and retrieved passages are sent to
+Groq, so never enter real patient information.
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python -m pytest backend\tests -c backend\pytest.ini
+```
+
+With both servers running (uses the installed Microsoft Edge):
+
+```powershell
+npm --prefix frontend run test:e2e
+```
+
+## Docker (not yet verified)
+
+Set `SECRET_KEY` and `POSTGRES_PASSWORD` in `.env`, then:
+
+```powershell
+docker compose up --build -d
+```
+
+```powershell
+docker compose exec api python -m scripts.seed
+```
+
+The seed command creates the demo accounts above, so run it only on a demonstration machine.
+
+Back up the database and restore it (run in a shell, not with PowerShell redirection, which corrupts dumps):
+
+```powershell
+docker compose exec db pg_dump -U hospital -Fc -f /tmp/hospital.dump hospital; docker compose cp db:/tmp/hospital.dump .
+```
+
+```powershell
+docker compose cp hospital.dump db:/tmp/hospital.dump; docker compose exec db pg_restore -U hospital -d hospital --clean --if-exists /tmp/hospital.dump
+```
+
+Uploaded PDFs live in the `records` volume and must be backed up with the database.
+
+## Adding approved documents
+
+See the header format in `backend/app/ai/ingest.py`, place files in `knowledge_base/documents`, then
+run `python -m app.ai.ingest ../knowledge_base/documents` from `backend` with `DATABASE_URL` and
+`SECRET_KEY` set. The three included documents are **demonstration text written for this project and
+not clinically reviewed**. Replace them with properly licensed, approved sources before presenting.
+
+## Troubleshooting
+
+- *File name too long / venv fails:* move the project to a shorter path.
+- *Port in use:* the API uses 8010 (set `PORT` and `BACKEND_URL` together to change it).
+- *Database start timeout after a forced stop:* start the API again.

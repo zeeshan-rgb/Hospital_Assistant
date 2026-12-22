@@ -1,0 +1,62 @@
+import { expect, Page, test } from "@playwright/test";
+import path from "node:path";
+
+async function signIn(page: Page, email: string) {
+  await page.goto("/login");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill("Demo-Pass-2026!"); // synthetic seed account
+  await page.getByRole("button", { name: "Sign in" }).click();
+}
+
+test("patient, doctor and admin journey", async ({ browser }) => {
+  const patient = await (await browser.newContext()).newPage();
+  await signIn(patient, "patient@demo.example.com");
+  await expect(patient.getByRole("heading", { name: "Your dashboard" })).toBeVisible();
+
+  await patient.getByRole("link", { name: "Assistant" }).click();
+  await patient.getByLabel("Your question").fill("What is HbA1c?");
+  await patient.getByRole("button", { name: "Send" }).click();
+  await expect(patient.getByText(/Sources \(\d\)/).first()).toBeVisible();
+  await patient.getByLabel("Your question").fill("I have severe chest pain");
+  await patient.getByRole("button", { name: "Send" }).click();
+  await expect(patient.getByText(/Call 112/).first()).toBeVisible();
+
+  await patient.getByRole("link", { name: "Medical reports" }).click();
+  await patient.getByLabel("PDF report").setInputFiles(path.resolve(__dirname, "../../data/synthetic_seed_data/sample_lab_report.pdf"));
+  await patient.getByRole("button", { name: "Upload" }).click();
+  await expect(patient.getByRole("cell", { name: "Haemoglobin" })).toBeVisible();
+  await patient.getByRole("button", { name: "Explain the terms" }).click();
+  await expect(patient.getByText(/carries oxygen/)).toBeVisible();
+
+  await patient.getByRole("link", { name: "Appointments" }).click();
+  await patient.getByLabel("Doctor").selectOption({ label: "Dr. Asha Rao · General Physician" });
+  const day = new Date(Date.now() + 2 * 86_400_000);
+  if (day.getUTCDay() === 0) day.setUTCDate(day.getUTCDate() + 1); // demo doctors rest on Sunday
+  await patient.getByLabel("Date").fill(day.toISOString().slice(0, 10));
+  await patient.getByRole("group", { name: "Free times" }).getByRole("button").first().click();
+  await patient.getByRole("button", { name: /^Confirm / }).click();
+  await expect(patient.getByText("Appointment booked.")).toBeVisible();
+
+  await patient.getByRole("link", { name: "Profile & privacy" }).click();
+  await patient.getByLabel("Doctor").first().selectOption({ label: "Dr. Asha Rao" });
+  await patient.getByRole("button", { name: "Allow access to reports" }).click();
+  await expect(patient.getByText("Access granted.")).toBeVisible();
+
+  const doctor = await (await browser.newContext()).newPage();
+  await signIn(doctor, "asha@demo.example.com");
+  await doctor.getByRole("link", { name: "Open" }).first().click();
+  await expect(doctor.getByRole("heading", { name: "Demo Patient" })).toBeVisible();
+  await expect(doctor.getByRole("cell", { name: "Haemoglobin" }).first()).toBeVisible();
+
+  const admin = await (await browser.newContext()).newPage();
+  await signIn(admin, "admin@demo.example.com");
+  await expect(admin.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await admin.getByRole("link", { name: "Audit log" }).click();
+  await expect(admin.getByRole("cell", { name: "consent.granted" }).first()).toBeVisible();
+
+  await patient.setViewportSize({ width: 390, height: 800 });
+  await patient.getByRole("link", { name: "Dashboard" }).click();
+  await expect(patient.getByRole("heading", { name: "Your dashboard" })).toBeVisible();
+  const overflow = await patient.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});

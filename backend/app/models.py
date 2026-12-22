@@ -1,0 +1,231 @@
+from datetime import date, datetime, time, timezone
+
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import (JSON, CheckConstraint, Date, DateTime, ForeignKey, Index, String, Text,
+                        Time, UniqueConstraint)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from .db import Base
+
+EMBEDDING_DIM = 384
+
+
+def now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def fk(target: str, **kw):
+    return mapped_column(ForeignKey(target, ondelete=kw.pop("ondelete", "CASCADE")), index=True, **kw)
+
+
+def stamp():
+    return mapped_column(DateTime(timezone=True), default=now)
+
+
+class User(Base):
+    __tablename__ = "users"
+    __table_args__ = (CheckConstraint("role in ('patient','doctor','admin')", name="ck_user_role"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(200))
+    full_name: Mapped[str] = mapped_column(String(120))
+    role: Mapped[str] = mapped_column(String(10))
+    is_active: Mapped[bool] = mapped_column(default=True)
+    token_version: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[datetime] = stamp()
+
+
+class Patient(Base):
+    __tablename__ = "patients"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
+    date_of_birth: Mapped[date | None] = mapped_column(Date)
+    gender: Mapped[str | None] = mapped_column(String(20))
+    phone: Mapped[str | None] = mapped_column(String(20))
+    preferred_language: Mapped[str] = mapped_column(String(2), default="en")
+    user: Mapped[User] = relationship(lazy="joined")
+
+
+class Department(Base):
+    __tablename__ = "departments"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(80), unique=True)
+    description: Mapped[str] = mapped_column(String(300), default="")
+
+
+class Doctor(Base):
+    __tablename__ = "doctors"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
+    department_id: Mapped[int | None] = fk("departments.id", ondelete="SET NULL", nullable=True)
+    specialization: Mapped[str] = mapped_column(String(120), default="")
+    registration_no: Mapped[str] = mapped_column(String(60), default="")
+    bio: Mapped[str] = mapped_column(String(600), default="")
+    is_approved: Mapped[bool] = mapped_column(default=False)
+    user: Mapped[User] = relationship(lazy="joined")
+    department: Mapped[Department | None] = relationship(lazy="joined")
+
+
+class Availability(Base):
+    __tablename__ = "availability"
+    __table_args__ = (
+        CheckConstraint("weekday between 0 and 6", name="ck_weekday"),
+        CheckConstraint("end_time > start_time", name="ck_window"),
+        CheckConstraint("slot_minutes between 5 and 120", name="ck_slot"),
+        UniqueConstraint("doctor_id", "weekday", "start_time"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    doctor_id: Mapped[int] = fk("doctors.id")
+    weekday: Mapped[int]  # Monday = 0
+    start_time: Mapped[time] = mapped_column(Time)
+    end_time: Mapped[time] = mapped_column(Time)
+    slot_minutes: Mapped[int] = mapped_column(default=20)
+
+
+class Appointment(Base):
+    """Overlaps are rejected by PostgreSQL exclusion constraints (see the initial migration)."""
+    __tablename__ = "appointments"
+    __table_args__ = (
+        CheckConstraint("status in ('booked','completed','cancelled')", name="ck_appt_status"),
+        CheckConstraint("ends_at > starts_at", name="ck_appt_times"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = fk("patients.id")
+    doctor_id: Mapped[int] = fk("doctors.id")
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    ends_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    status: Mapped[str] = mapped_column(String(10), default="booked")
+    reason: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[datetime] = stamp()
+    patient: Mapped[Patient] = relationship(lazy="joined")
+    doctor: Mapped[Doctor] = relationship(lazy="joined")
+
+
+class Consultation(Base):
+    __tablename__ = "consultations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id", ondelete="CASCADE"), unique=True)
+    notes: Mapped[str] = mapped_column(Text)  # doctor-only
+    patient_summary: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = stamp()
+    appointment: Mapped[Appointment] = relationship(lazy="joined")
+    prescriptions: Mapped[list["Prescription"]] = relationship(lazy="selectin")
+
+
+class Prescription(Base):
+    __tablename__ = "prescriptions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    consultation_id: Mapped[int] = fk("consultations.id")
+    medication: Mapped[str] = mapped_column(String(160))
+    dosage: Mapped[str] = mapped_column(String(80))
+    instructions: Mapped[str] = mapped_column(String(300), default="")
+    start_date: Mapped[date] = mapped_column(Date)
+    end_date: Mapped[date] = mapped_column(Date)
+    reminders: Mapped[list["MedicationReminder"]] = relationship(lazy="selectin")
+
+
+class MedicationReminder(Base):
+    __tablename__ = "medication_reminders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    prescription_id: Mapped[int] = fk("prescriptions.id")
+    patient_id: Mapped[int] = fk("patients.id")
+    time_of_day: Mapped[time] = mapped_column(Time)
+    active: Mapped[bool] = mapped_column(default=True)
+
+
+class MedicalRecord(Base):
+    __tablename__ = "medical_records"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = fk("patients.id")
+    title: Mapped[str] = mapped_column(String(200))
+    stored_name: Mapped[str] = mapped_column(String(80), unique=True)
+    size_bytes: Mapped[int]
+    page_count: Mapped[int]
+    status: Mapped[str] = mapped_column(String(20))  # extracted | partial | needs_ocr
+    extracted: Mapped[dict] = mapped_column(JSON, default=dict)
+    uploaded_at: Mapped[datetime] = stamp()
+
+
+class Consent(Base):
+    __tablename__ = "consents"
+    __table_args__ = (CheckConstraint("purpose in ('records','handover')", name="ck_consent_purpose"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = fk("patients.id")
+    doctor_id: Mapped[int] = fk("doctors.id")
+    purpose: Mapped[str] = mapped_column(String(10))
+    granted_at: Mapped[datetime] = stamp()
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AISession(Base):
+    __tablename__ = "ai_sessions"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = fk("patients.id")
+    title: Mapped[str] = mapped_column(String(120), default="New conversation")
+    created_at: Mapped[datetime] = stamp()
+
+
+class AIMessage(Base):
+    __tablename__ = "ai_messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[int] = fk("ai_sessions.id")
+    role: Mapped[str] = mapped_column(String(10))
+    content: Mapped[str] = mapped_column(Text)
+    meta: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = stamp()
+
+
+class Handover(Base):
+    """A summary the patient has reviewed and chosen to send to one doctor."""
+    __tablename__ = "handovers"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = fk("patients.id")
+    doctor_id: Mapped[int] = fk("doctors.id")
+    summary: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = stamp()
+
+
+class KnowledgeDocument(Base):
+    __tablename__ = "knowledge_documents"
+    __table_args__ = (UniqueConstraint("title", "version"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    publisher: Mapped[str] = mapped_column(String(200))
+    source_url: Mapped[str] = mapped_column(String(500), default="")
+    published_on: Mapped[str] = mapped_column(String(20), default="")
+    version: Mapped[str] = mapped_column(String(20), default="1")
+    chunks: Mapped[list["KnowledgeChunk"]] = relationship(cascade="all, delete-orphan")
+
+
+class KnowledgeChunk(Base):
+    __tablename__ = "knowledge_chunks"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_id: Mapped[int] = fk("knowledge_documents.id")
+    page: Mapped[int]
+    ordinal: Mapped[int]
+    content: Mapped[str] = mapped_column(Text)
+    embedding = mapped_column(Vector(EMBEDDING_DIM))
+    document: Mapped[KnowledgeDocument] = relationship(lazy="joined", overlaps="chunks")
+
+
+class Notification(Base):
+    __tablename__ = "notifications"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = fk("users.id")
+    message: Mapped[str] = mapped_column(String(300))
+    is_read: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = stamp()
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    actor_id: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    action: Mapped[str] = mapped_column(String(60))
+    entity: Mapped[str] = mapped_column(String(40), default="")
+    entity_id: Mapped[int | None]
+    ip: Mapped[str] = mapped_column(String(45), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+Index("ix_consent_lookup", Consent.patient_id, Consent.doctor_id, Consent.purpose)

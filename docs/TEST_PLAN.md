@@ -1,0 +1,35 @@
+# Test plan and results
+
+These are technical tests, not clinical validation.
+
+## Results on 2026-12-23 (Windows 11, Python 3.11, PostgreSQL 16.2, language model off)
+
+| Suite | Result |
+| --- | --- |
+| Backend (`pytest`) | 81 passed |
+| End-to-end journey in Edge (`playwright`) | 1 passed |
+
+First backend run: 74 passed, 3 failed (US spelling not matched, weaker passage ranked first, prose
+read as a laboratory value). The code was fixed and the suite rerun.
+
+## Coverage
+
+| Area | Cases |
+| --- | --- |
+| Knowledge questions with expected passage | 20 |
+| Unsupported questions (must abstain) | 4 |
+| Emergency phrases (English, Hindi, Telugu) | 10 |
+| Diagnosis/medicine requests | 6 |
+| Appointments, including a 5-way concurrent booking | 10 |
+| Authentication, authorisation, isolation | 13 |
+| Report upload, extraction, access | 8 |
+| Language model adapter (mocked) | 4 |
+
+The questions were written alongside the demo documents, so they show the pipeline works and are
+**not** an accuracy measurement.
+
+## Not yet tested
+
+Live Groq answers and translation; prompt-injection resistance against a live model; OCR of scanned
+pages (no Tesseract here); Docker deployment; response times under load; voice input; usability with users.
+Extraction has one synthetic report plus line-level cases; the target of 10 sample documents is open.

@@ -1,0 +1,11 @@
+export type Role = "patient" | "doctor" | "admin";
+export type User = { id: number; email: string; full_name: string; role: Role; approved?: boolean };
+export type Doctor = { id: number; name: string; specialization: string; bio: string; department_id: number | null; department: string | null };
+export type Department = { id: number; name: string; description: string };
+export type Appointment = { id: number; starts_at: string; ends_at: string; status: string; reason: string; doctor_id: number; doctor: string; patient_id: number; patient: string };
+export type Test = { name: string; value: string; unit: string; reference_range: string; confidence: string; page: number; missing: string[] };
+export type MedicalRecord = { id: number; title: string; status: string; pages: number; uploaded_at: string; extracted: { report_date: string; tests: Test[]; warnings: string[] } };
+export type Prescription = { id: number; medication: string; dosage: string; instructions: string; start_date: string; end_date: string; times: string[] };
+export type Consultation = { id: number; date: string; doctor: string; patient_summary: string; notes?: string; prescriptions: Prescription[] };
+export type Reference = { chunk_id: number; title: string; publisher: string; source_url: string; published_on: string; version: string; page: number; text: string };
+export type Reply = { kind: "answer" | "emergency" | "restricted" | "abstain"; answer: string; references: Reference[]; notice: string };

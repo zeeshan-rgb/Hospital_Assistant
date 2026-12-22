@@ -1,0 +1,17 @@
+.venv/
+.pgdata/
+.pgtest*
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.local
+backend/storage/
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+*.log
+.claude/

@@ -1,0 +1,33 @@
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from .ai.llm import get_llm
+from .api import admin, appointments, assistant, auth, directory, doctor, patient, records
+from .config import get_settings
+
+app = FastAPI(title="AI Hospital Assistant API", version="0.1.0",
+              docs_url="/api/docs", openapi_url="/api/openapi.json")
+
+
+@app.middleware("http")
+async def protect(request: Request, call_next):
+    # Browsers cannot add a custom header cross-site without a CORS preflight, which we never grant.
+    if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get("x-requested-with") != "hospital-app":
+        return JSONResponse({"detail": "Missing request header"}, status_code=403)
+    length = request.headers.get("content-length", "0")
+    if not length.isdigit() or int(length) > (get_settings().max_upload_mb + 1) * 1024 * 1024:
+        return JSONResponse({"detail": "Request is too large"}, status_code=413)
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "same-origin")
+    response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
+
+for module in (auth, directory, appointments, records, assistant, patient, doctor, admin):
+    app.include_router(module.router, prefix="/api")
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "llm": "groq" if get_llm() else "extractive"}

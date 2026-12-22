@@ -1,0 +1,78 @@
+"use client";
+import { useState } from "react";
+import { Badge, Empty, ErrorNote, Load, Note, Page } from "@/components/ui";
+import { api, clock, today, useApi, when } from "@/lib/api";
+import type { Appointment, Department, Doctor } from "@/lib/types";
+
+export default function Appointments() {
+  const departments = useApi<Department[]>("/departments");
+  const [department, setDepartment] = useState("");
+  const doctors = useApi<Doctor[]>(`/doctors${department ? `?department_id=${department}` : ""}`);
+  const mine = useApi<Appointment[]>("/appointments");
+  const [doctor, setDoctor] = useState("");
+  const [day, setDay] = useState(today());
+  const slots = useApi<{ starts_at: string }[]>(doctor && day ? `/doctors/${doctor}/slots?day=${day}` : null);
+  const [slot, setSlot] = useState("");
+  const [reason, setReason] = useState("");
+  const [moving, setMoving] = useState<Appointment | null>(null);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState("");
+
+  async function act(run: () => Promise<unknown>, message: string) {
+    setError(""); setDone("");
+    try { await run(); setDone(message); setSlot(""); setMoving(null); }
+    catch (e) { setError((e as Error).message); }
+    await Promise.all([mine.reload(), slots.reload()]);
+  }
+
+  const confirmSlot = () => moving
+    ? act(() => api(`/appointments/${moving.id}/reschedule`, "POST", { starts_at: slot, confirm: true }), "Appointment moved.")
+    : act(() => api("/appointments", "POST", { doctor_id: Number(doctor), starts_at: slot, reason, confirm: true }), "Appointment booked.");
+
+  return (
+    <Page title="Appointments" hint="Times are shown in India Standard Time.">
+      <ErrorNote message={error} />{done && <Note>{done}</Note>}
+      <section className="card space-y-3">
+        <div className="flex items-center justify-between">
+          <h2>{moving ? `Move your appointment with ${moving.doctor}` : "Book an appointment"}</h2>
+          {moving && <button className="btn-light" onClick={() => { setMoving(null); setSlot(""); }}>Keep the current time</button>}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div><label className="label" htmlFor="department">Department</label>
+            <select id="department" className="input" disabled={!!moving} value={department} onChange={(e) => { setDepartment(e.target.value); setDoctor(""); setSlot(""); }}>
+              <option value="">All</option>{departments.data?.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+            </select></div>
+          <div><label className="label" htmlFor="doctor">Doctor</label>
+            <select id="doctor" className="input" disabled={!!moving} value={doctor} onChange={(e) => { setDoctor(e.target.value); setSlot(""); }}>
+              <option value="">Choose a doctor</option>{doctors.data?.map((d) => <option key={d.id} value={d.id}>{d.name} · {d.specialization}</option>)}
+            </select></div>
+          <div><label className="label" htmlFor="day">Date</label><input id="day" type="date" className="input" min={today()} value={day} onChange={(e) => { setDay(e.target.value); setSlot(""); }} /></div>
+        </div>
+        {doctor && <Load {...slots}>{(free) => free.length === 0 ? <Empty>No free times on this day.</Empty> : (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Free times">
+            {free.map((s) => <button key={s.starts_at} aria-pressed={slot === s.starts_at} className={slot === s.starts_at ? "btn" : "btn-light"} onClick={() => setSlot(s.starts_at)}>{clock(s.starts_at)}</button>)}
+          </div>
+        )}</Load>}
+        {slot && (<div className="space-y-2">
+          {!moving && <input aria-label="Reason for visit" className="input" placeholder="Reason for visit (optional)" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} />}
+          <button className="btn" onClick={confirmSlot}>Confirm {when(slot)}</button>
+        </div>)}
+      </section>
+      <section className="card">
+        <h2 className="mb-2">Your appointments</h2>
+        <Load {...mine}>{(items) => items.length === 0 ? <Empty>No appointments yet.</Empty> : (
+          <div className="overflow-x-auto"><table>
+            <thead><tr><th>When</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>{items.map((a) => (
+              <tr key={a.id}><td>{when(a.starts_at)}</td><td>{a.doctor}</td><td><Badge value={a.status} /></td>
+                <td>{a.status === "booked" && new Date(a.starts_at) > new Date() && (<div className="flex gap-2">
+                  <button className="btn-light" onClick={() => { setMoving(a); setDoctor(String(a.doctor_id)); setSlot(""); }}>Reschedule</button>
+                  <button className="btn-light" onClick={() => confirm("Cancel this appointment?") && act(() => api(`/appointments/${a.id}/cancel`, "POST"), "Appointment cancelled.")}>Cancel</button>
+                </div>)}</td></tr>
+            ))}</tbody>
+          </table></div>
+        )}</Load>
+      </section>
+    </Page>
+  );
+}

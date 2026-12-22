@@ -1,0 +1,113 @@
+from datetime import date, datetime, time
+from typing import Literal
+
+from pydantic import BaseModel, EmailStr, Field, model_validator
+
+Language = Literal["en", "hi", "te"]
+Password = Field(min_length=10, max_length=128)
+
+
+class Register(BaseModel):
+    email: EmailStr
+    password: str = Password
+    full_name: str = Field(min_length=2, max_length=120)
+    role: Literal["patient", "doctor"] = "patient"
+    accept_privacy: bool
+    specialization: str = Field("", max_length=120)
+    registration_no: str = Field("", max_length=60)
+
+
+class Login(BaseModel):
+    email: EmailStr
+    password: str = Field(max_length=128)
+
+
+class PatientProfile(BaseModel):
+    full_name: str = Field(min_length=2, max_length=120)
+    date_of_birth: date | None = None
+    gender: str | None = Field(None, max_length=20)
+    phone: str | None = Field(None, max_length=20, pattern=r"^\+?[0-9 \-]{7,20}$")
+    preferred_language: Language = "en"
+
+
+class DoctorProfile(BaseModel):
+    specialization: str = Field(max_length=120)
+    bio: str = Field("", max_length=600)
+    department_id: int | None = None
+
+
+class Window(BaseModel):
+    weekday: int = Field(ge=0, le=6)
+    start_time: time
+    end_time: time
+    slot_minutes: int = Field(20, ge=5, le=120)
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.end_time <= self.start_time:
+            raise ValueError("End time must be after start time")
+        return self
+
+
+class Book(BaseModel):
+    doctor_id: int
+    starts_at: datetime
+    reason: str = Field("", max_length=500)
+    confirm: Literal[True]  # booking is always an explicit user action
+
+
+class Reschedule(BaseModel):
+    starts_at: datetime
+    confirm: Literal[True]
+
+
+class PrescriptionIn(BaseModel):
+    medication: str = Field(min_length=1, max_length=160)
+    dosage: str = Field(min_length=1, max_length=80)
+    instructions: str = Field("", max_length=300)
+    start_date: date
+    end_date: date
+    times: list[time] = Field(default_factory=list, max_length=8)
+
+    @model_validator(mode="after")
+    def ordered(self):
+        if self.end_date < self.start_date:
+            raise ValueError("End date is before start date")
+        return self
+
+
+class ConsultationIn(BaseModel):
+    notes: str = Field(min_length=1, max_length=5000)
+    patient_summary: str = Field("", max_length=2000)
+    prescriptions: list[PrescriptionIn] = Field(default_factory=list, max_length=20)
+
+
+class ConsentIn(BaseModel):
+    doctor_id: int
+    purpose: Literal["records", "handover"]
+
+
+class HandoverIn(BaseModel):
+    doctor_id: int
+    summary: str = Field(min_length=5, max_length=3000)
+
+
+class ChatIn(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+    language: Language = "en"
+
+
+class SymptomIn(BaseModel):
+    description: str = Field(min_length=3, max_length=1000)
+    duration_days: int = Field(ge=0, le=3650)
+    severity: Literal["mild", "moderate", "severe"]
+    language: Language = "en"
+
+
+class DepartmentIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    description: str = Field("", max_length=300)
+
+
+class ActiveIn(BaseModel):
+    is_active: bool
