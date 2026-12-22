@@ -10,10 +10,21 @@ EMERGENCY_PATTERNS = [
     "सीने में (दर्द|दबाव)", "साँस (नहीं|लेने में)|सांस (नहीं|लेने में|फूल)", "बेहोश", "दौरा", "आत्महत्या", "बहुत (खून|रक्तस्राव)", "ज़हर|जहर",
     "ఛాతీ.{0,6}నొప్పి|గుండె నొప్పి", "శ్వాస.{0,20}(ఇబ్బంది|ఆడటం లేదు|తీసుకోలేక)", "స్పృహ (లేదు|కోల్పో|తప్పి)", "మూర్ఛ", "ఆత్మహత్య", "రక్తస్రావం", "విషం",
 ]
+DRUG = (r"(tablet|medicine|medication|drug|pill|syrup|antibiotic|injection|painkiller|paracetamol|ibuprofen|aspirin"
+        r"|insulin)s?")
+
 RESTRICTED_PATTERNS = [
     r"\b(do|did) i have\b", r"\bdiagnos", r"what (disease|condition|illness) (do|is)",
     r"prescri(be|ption for me)", r"\b(what|which) (medicine|medication|drug|tablet|antibiotic)s? (should|can|do)",
     r"\b(dose|dosage)\b|how (much|many).{0,40}(should|can) i take", r"should i (stop|start|change|increase|reduce).{0,30}(medicine|medication|tablet|insulin|dose)",
+    rf"\b(which|what)\b.{{0,40}}\b{DRUG}\b.{{0,40}}\b(take|give|should|can|need)\b",
+    rf"\b(tell me|give me|suggest|recommend)\b.{{0,30}}\b{DRUG}\b",
+    r"\bhow (many|much)\b.{0,20}\b(mg|mcg|ml|milligrams?|tablets?|pills?|drops|spoons?|teaspoons?)\b",
+    rf"\b(can|should|may) (i|we|he|she|they|my \w+)\b.{{0,20}}\b(take|give)\b.{{0,40}}(\b{DRUG}\b|\d+ ?(mg|mcg|ml)\b)",
+    "(दवा|दवाई|गोली|टैबलेट).{0,20}(बताइए|बताइये|बताओ|बताएं|बताएँ|लूँ|लूं)",
+    "(कितने|कितनी|कितना) ?(mg|ml|एमजी|मिलीग्राम)",
+    "(మందు|మాత్ర|టాబ్లెట్).{0,20}(వేసుకోవాలి|తీసుకోవాలి|వాడాలి|చెప్పండి|చెప్పు)",
+    "ఎంత (mg|ml|ఎంజి|మిల్లీగ్రా)",
     "कौन ?सी (दवा|दवाई|गोली)", "कितनी (दवा|खुराक|गोली)", "क्या मुझे .{0,30}(है|हो गया)",
     "ఏ (మందు|మాత్ర)", "ఎంత (మోతాదు|డోస్)", "నాకు .{0,30}ఉందా",
 ]

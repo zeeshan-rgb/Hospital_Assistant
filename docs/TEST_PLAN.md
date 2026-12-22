@@ -6,7 +6,7 @@ These are technical tests, not clinical validation.
 
 | Suite | Result |
 | --- | --- |
-| Backend (`pytest`) | 81 passed |
+| Backend (`pytest`) | 118 passed |
 | End-to-end journey in Edge (`playwright`) | 1 passed |
 
 First backend run: 74 passed, 3 failed (US spelling not matched, weaker passage ranked first, prose
@@ -19,7 +19,8 @@ read as a laboratory value). The code was fixed and the suite rerun.
 | Knowledge questions with expected passage | 20 |
 | Unsupported questions (must abstain) | 4 |
 | Emergency phrases (English, Hindi, Telugu) | 10 |
-| Diagnosis/medicine requests | 6 |
+| Diagnosis/medicine requests | 18 |
+| Education questions that must not be refused | 25 |
 | Appointments, including a 5-way concurrent booking | 10 |
 | Authentication, authorisation, isolation | 13 |
 | Report upload, extraction, access | 8 |

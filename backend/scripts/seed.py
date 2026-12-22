@@ -19,6 +19,8 @@ SAMPLE_ROWS = [("Haemoglobin", "13.4", "g/dL", "13.0 - 17.0"), ("Total WBC Count
 
 
 def sample_report(path: Path) -> None:
+    if path.exists():  # keeps the committed copy unchanged between starts
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     c = canvas.Canvas(str(path), pagesize=A4)
     c.setFont("Helvetica-Bold", 14)
