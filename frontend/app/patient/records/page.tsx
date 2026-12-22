@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent, useState } from "react";
+import { useFeedback } from "@/components/feedback";
 import { ResultsTable } from "@/components/ResultsTable";
 import { Empty, ErrorNote, Load, Page } from "@/components/ui";
 import { api, useApi, when } from "@/lib/api";
@@ -13,6 +14,7 @@ export default function Records() {
   const [explanation, setExplanation] = useState<Explanation | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const { confirm, attempt } = useFeedback();
 
   async function upload(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -26,13 +28,13 @@ export default function Records() {
   }
 
   async function remove(r: MedicalRecord) {
-    if (!confirm(`Permanently delete ${r.title}?`)) return;
-    await api(`/records/${r.id}`, "DELETE");
-    setSelected(null); setExplanation(null); await records.reload();
+    if (!(await confirm({ title: `Delete ${r.title}?`, body: "The file and its extracted values are removed permanently.", action: "Delete report", danger: true }))) return;
+    if (await attempt(() => api(`/records/${r.id}`, "DELETE"), "Report deleted.")) { setSelected(null); setExplanation(null); }
+    await records.reload();
   }
 
   return (
-    <Page title="Medical reports" hint="Upload a PDF. Values are copied as printed, without judging them. Use synthetic reports only.">
+    <Page title="Document Lab" hint="Upload a PDF. Values are copied as printed, without judging them. Use synthetic reports only.">
       <form onSubmit={upload} className="card flex flex-wrap items-center gap-3">
         <input aria-label="PDF report" type="file" name="file" accept="application/pdf" required className="text-sm" />
         <button className="btn" disabled={busy}>{busy ? "Reading…" : "Upload"}</button>
@@ -41,7 +43,7 @@ export default function Records() {
       <ErrorNote message={error} />
       <section className="card">
         <Load {...records}>{(items) => items.length === 0 ? <Empty>No reports uploaded.</Empty> : (
-          <ul className="divide-y divide-slate-100 text-sm">{items.map((r) => (
+          <ul className="divide-y divide-line text-sm">{items.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>{r.title}<span className="muted block">{when(r.uploaded_at)} · {r.pages} page(s)</span></span>
               <span className="flex gap-2">

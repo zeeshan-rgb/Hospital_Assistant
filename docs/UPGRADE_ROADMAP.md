@@ -1,0 +1,24 @@
+# Upgrade roadmap
+
+Each phase ends with tests run, documents updated and a commit, then a review by the owner.
+
+| Phase | Deliverable | State |
+| --- | --- | --- |
+| 0 | Audit, gap analysis, target architecture | Done |
+| 1 | Design system, app shell, landing and sign-in | Done |
+| 2 | Backend foundation: fixes, pagination, extraction model | Next |
+| 3 | Patient Intelligence Hub | |
+| 4 | Doctor Copilot | |
+| 5 | Medical Document Lab | |
+| 6 | AI Care Concierge and controlled tools | |
+| 7 | Hospital Intelligence Center | |
+| 8 | CareFlow Simulation Lab | |
+| 9 | Multilingual and voice | |
+| 10 | Security, interoperability, integration | |
+| 11 | Evaluation, deployment, academic report | |
+
+The UI addendum asks for patient dashboard, concierge and document lab first: that is phases 3, 5 and 6.
+
+## Needed from the owner
+
+The original report; approved medical sources; a machine with Docker for deployment checks.

@@ -14,7 +14,7 @@ Status: **Done** (tested), **Built** (not tested), **Partial**, **Open**.
 | Application configuration screen | Open | |
 | PDF upload, validation, extraction | Done | `services/reports.py`; one report layout verified |
 | OCR for scanned PDFs | Built | needs Tesseract; untested |
-| RAG answers with citations, abstention | Done offline / Built for Groq | `app/ai` |
+| RAG answers with citations, abstention | Done (offline and Groq demo questions) | `app/ai` |
 | Approved medical knowledge sources | Open | demo text only |
 | Semantic embeddings | Open | lexical hashing today |
 | Symptom guidance | Partial | API only, no screen; guidance text in English except emergencies |

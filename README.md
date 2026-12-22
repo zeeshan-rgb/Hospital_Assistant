@@ -1,4 +1,6 @@
-# AI Hospital Assistant
+# MEDINEXUS 360
+
+*AI Hospital Assistant: An Intelligent AI-Powered Healthcare Platform.* Upgrade progress: [roadmap](docs/UPGRADE_ROADMAP.md).
 
 An academic major project: a hospital platform with patient, doctor and admin portals, appointment
 booking, medical report extraction and a source-grounded health education assistant.

@@ -1,0 +1,36 @@
+# Visual and accessibility QA
+
+Regenerate with the API and web app running: `cd frontend && npm run test:e2e`.
+Screenshots are written to `docs/screenshots/`. They are not committed, because they show whoever
+registered on that machine. The landing page picture is remade with `node e2e/hero.mjs`.
+
+## Automated, last run 2026-12-23 (Edge): 6 of 6 passed
+
+| Check | Coverage |
+| --- | --- |
+| No sideways scrolling | 15 screens, 1920 / 1440 / 768 / 390 px, light and dark |
+| axe WCAG 2 A/AA, no serious or critical violation | 15 screens at 1440 px, light and dark |
+| Command palette search, theme persistence, sidebar, notifications, confirm dialog | one test |
+| Patient, doctor and admin journey, including the mobile menu | one test |
+
+Not covered by the automated scan: open dialogs and menus, the doctor patient-record page, and
+screen-reader use. A passing scan does not mean the app is fully accessible.
+
+## Checklist
+
+| Item | State |
+| --- | --- |
+| Design tokens, light and dark themes | Done |
+| Landing page and sign-in identity | Done |
+| App shell: sidebar, breadcrumbs, Ctrl+K, notifications, account menu, mobile drawer | Done |
+| Confirm dialogs and toasts for every destructive or failing action | Done |
+| Reduced motion, focus rings, skip link | Done, checked by code review only |
+| Patient hub redesign | Phase 3 |
+| Doctor Copilot redesign | Phase 4 |
+| Document Lab split view | Phase 5 |
+| Care Concierge workspace | Phase 6 |
+| Intelligence Center charts | Phase 7 |
+| CareFlow Simulation | Phase 8 |
+
+The page bodies inside the portals still have their first-version layout, restyled with the new
+tokens. Keyboard-only walkthrough and testing in other browsers have not been done.

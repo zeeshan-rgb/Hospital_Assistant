@@ -2,12 +2,13 @@
 
 These are technical tests, not clinical validation.
 
-## Results on 2026-12-23 (Windows 11, Python 3.11, PostgreSQL 16.2, language model off)
+## Results on 2026-12-23 (Windows 11, Python 3.11, PostgreSQL 16.2, language model off for pytest)
 
 | Suite | Result |
 | --- | --- |
 | Backend (`pytest`) | 118 passed |
-| End-to-end journey in Edge (`playwright`) | 1 passed |
+| Browser tests in Edge (`playwright`): journey, layout, accessibility, interactions | 6 passed (see [UI_QA](UI_QA.md)) |
+| Live Groq, 6 demo questions in English, Hindi and Telugu | 4 answered with a source, 2 declined as intended |
 
 First backend run: 74 passed, 3 failed (US spelling not matched, weaker passage ranked first, prose
 read as a laboratory value). The code was fixed and the suite rerun.
@@ -31,6 +32,6 @@ The questions were written alongside the demo documents, so they show the pipeli
 
 ## Not yet tested
 
-Live Groq answers and translation; prompt-injection resistance against a live model; OCR of scanned
+Translation wording checked by a native reader; prompt-injection resistance against a live model; OCR of scanned
 pages (no Tesseract here); Docker deployment; response times under load; voice input; usability with users.
 Extraction has one synthetic report plus line-level cases; the target of 10 sample documents is open.

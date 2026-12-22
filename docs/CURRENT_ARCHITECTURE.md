@@ -1,4 +1,4 @@
-# System architecture
+# Current architecture (as of Phase 0)
 
 ```mermaid
 flowchart LR

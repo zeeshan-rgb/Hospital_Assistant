@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { useFeedback } from "@/components/feedback";
 import { Empty, ErrorNote, Load, Note, Page } from "@/components/ui";
 import { api, useApi, when } from "@/lib/api";
 import type { Doctor } from "@/lib/types";
@@ -13,6 +14,7 @@ export default function ProfilePage() {
   const consents = useApi<Consent[]>("/consents");
   const doctors = useApi<Doctor[]>("/doctors");
   const router = useRouter();
+  const { confirm, attempt } = useFeedback();
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
 
@@ -38,13 +40,15 @@ export default function ProfilePage() {
   }
 
   async function exportData() {
-    const blob = new Blob([JSON.stringify(await api("/export"), null, 2)], { type: "application/json" });
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "my-data.json" });
-    a.click(); URL.revokeObjectURL(a.href);
+    await attempt(async () => {
+      const blob = new Blob([JSON.stringify(await api("/export"), null, 2)], { type: "application/json" });
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: "my-data.json" });
+      a.click(); URL.revokeObjectURL(a.href);
+    }, "Your data was downloaded.");
   }
 
   async function deleteAccount() {
-    if (prompt("This permanently deletes your account, reports and history. Type DELETE to confirm.") !== "DELETE") return;
+    if (!(await confirm({ title: "Delete your account?", body: "This permanently deletes your account, reports and history.", action: "Delete account", danger: true, typeToConfirm: "DELETE" }))) return;
     await act(async () => { await api("/account", "DELETE"); router.replace("/"); }, "Deleted.");
   }
 
@@ -72,7 +76,7 @@ export default function ProfilePage() {
         <p className="muted">A doctor needs an appointment with you and your permission to read your reports.</p>
         <form onSubmit={share} className="flex flex-wrap gap-2">{doctorSelect}<button className="btn">Allow access to reports</button></form>
         <Load {...consents}>{(items) => items.length === 0 ? <Empty>You have not shared anything.</Empty> : (
-          <ul className="divide-y divide-slate-100 text-sm">{items.map((c) => (
+          <ul className="divide-y divide-line text-sm">{items.map((c) => (
             <li key={c.id} className="flex items-center justify-between py-2">
               <span>{c.doctor} · {c.purpose === "records" ? "medical reports" : "handover summaries"}<span className="muted block">Granted {when(c.granted_at)}{c.revoked_at && ` · withdrawn ${when(c.revoked_at)}`}</span></span>
               {!c.revoked_at && <button className="btn-light" onClick={() => act(() => api(`/consents/${c.id}/revoke`, "POST"), "Access withdrawn.")}>Withdraw</button>}
@@ -89,7 +93,7 @@ export default function ProfilePage() {
       </section>
       <section className="card flex flex-wrap gap-2">
         <button className="btn-light" onClick={exportData}>Download my data</button>
-        <button className="btn-light !text-red-700" onClick={deleteAccount}>Delete my account</button>
+        <button className="btn-light !text-danger-ink" onClick={deleteAccount}>Delete my account</button>
       </section>
     </Page>
   );

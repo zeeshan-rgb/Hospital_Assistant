@@ -22,7 +22,7 @@ export default function Overview() {
             <h2>Appointments by status</h2>
             {Object.entries(s.appointments).map(([status, n]) => (
               <div key={status} className="flex items-center gap-3 text-sm"><span className="w-24">{status}</span>
-                <span className="h-4 rounded bg-teal-600" style={{ width: `${(n / total) * 60}%` }} /><span>{n}</span></div>
+                <span className="h-4 rounded bg-primary" style={{ width: `${(n / total) * 60}%` }} /><span>{n}</span></div>
             ))}
           </section>
         </>);
@@ -30,7 +30,7 @@ export default function Overview() {
       <section className="card">
         <h2 className="mb-2">Recent appointments</h2>
         <Load {...appointments}>{(items) => items.length === 0 ? <Empty>No appointments yet.</Empty> : (
-          <div className="overflow-x-auto"><table>
+          <div className="overflow-x-auto"><table className="stack">
             <thead><tr><th>When</th><th>Patient</th><th>Doctor</th><th>Status</th></tr></thead>
             <tbody>{items.slice(0, 20).map((a) => <tr key={a.id}><td>{when(a.starts_at)}</td><td>{a.patient}</td><td>{a.doctor}</td><td><Badge value={a.status} /></td></tr>)}</tbody>
           </table></div>

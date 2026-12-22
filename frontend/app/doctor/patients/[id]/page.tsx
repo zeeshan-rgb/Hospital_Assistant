@@ -64,7 +64,7 @@ export default function PatientHistory() {
           <section className="card space-y-4">
             <h2>Medical reports</h2>
             {!h.records_shared ? <Empty>The patient has not shared reports with you.</Empty> : h.records.length === 0 ? <Empty>No reports.</Empty>
-              : h.records.map((r) => <div key={r.id}><a className="text-teal-700 underline" href={`/api/records/${r.id}/file`} target="_blank" rel="noreferrer">{r.title}</a><ResultsTable record={r} /></div>)}
+              : h.records.map((r) => <div key={r.id}><a className="text-accent-ink underline" href={`/api/records/${r.id}/file`} target="_blank" rel="noreferrer">{r.title}</a><ResultsTable record={r} /></div>)}
           </section>
         </Page>
       );

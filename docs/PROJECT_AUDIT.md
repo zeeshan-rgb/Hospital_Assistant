@@ -1,31 +1,41 @@
-# Project audit (Phase 0)
+# Project audit (MEDINEXUS 360, Phase 0)
 
-Audit date: 2026-12-23
+Date: 2026-12-23. Audited: branch `feat/initial-platform`. Product identity: **MEDINEXUS 360**.
+Academic title: *AI Hospital Assistant: An Intelligent AI-Powered Healthcare Platform*.
 
-## Repository
+## Measured baseline
 
-`https://github.com/zeeshan-rgb/Hospital_Assistant` was **empty** when audited: no commits, no files.
-There was no existing code, dependency or documentation to preserve or repair.
-
-## Original report
-
-`AI_Hospital_Assistant_Report_v3.pdf` is **not available** to this repository. Every requirement in
-`REQUIREMENTS_TRACEABILITY.md` comes from the development roadmap / master prompt supplied by the
-project owner, not from the original report. Add the report to `docs/` and re-map before submission.
-
-## Development machine
-
-| Tool | Status |
+| Check | Result |
 | --- | --- |
-| Python 3.11, Node 24, Git | available |
-| Docker | not installed: the Compose files cannot be verified here |
-| PostgreSQL | provided for development and tests by the `pgserver` package (PostgreSQL 16 + pgvector) |
-| Tesseract OCR | not installed: scanned-page OCR cannot be verified here |
-| LLM API key | none configured: the assistant runs in extractive mode |
+| Backend tests (`pytest`, PostgreSQL 16 + pgvector) | 118 passed |
+| Frontend type check | clean |
+| End-to-end journey (Edge) | 1 passed |
+| Live Groq answers (6 demo questions) | 4 answered with a source, 2 declined as intended |
+| Docker Compose | not verified (Docker not installed) |
+| OCR | not verified (Tesseract not installed) |
 
-## Decisions
+## Defects and technical debt found
 
-- Modular monolith: one FastAPI application, AI code isolated in `app/ai`.
-- PostgreSQL everywhere (no SQLite fallback), so constraints behave the same in tests and deployment.
-- Double booking is blocked by PostgreSQL exclusion constraints, not only by application checks.
-- No external AI provider is required to run the system.
+| # | Finding | Effect | Planned |
+| --- | --- | --- | --- |
+| 1 | Cancel (doctor), delete report, delete conversation, export and "mark read" have no error handling | button appears to do nothing on failure | Phase 1 |
+| 2 | Two consultations saved at once for one appointment hit a unique constraint unhandled | server error instead of a message | Phase 2 |
+| 3 | Slot listing does not check that the doctor account is active | deactivated doctor shows slots; booking is still refused | Phase 2 |
+| 4 | No pagination; users capped at 500, appointments at 200 | older rows invisible | Phase 2 |
+| 5 | Future dates of birth accepted | bad data | Phase 2 |
+| 6 | Rate limiting is held in process memory | one API process only | Phase 10 |
+| 7 | Embeddings are lexical hashing | misses paraphrases | Phase 6 |
+| 8 | PDF extraction stores no word positions | cannot highlight a value on the page | Phase 5 |
+| 9 | PDF shown with the browser's built-in viewer | no highlight, search or consistent mobile view | Phase 5 |
+| 10 | No password reset or email verification | not usable beyond a demo | Phase 10 |
+| 11 | Symptom guidance has an API and no screen | unreachable feature | Phase 3 |
+| 12 | Safety rules are keyword patterns, not clinician-reviewed | phrasing can slip past | Phase 6 |
+| 13 | No lint step or frontend component tests | regressions found late | Phase 2 onwards |
+| 14 | Behind the web proxy all users share one login limit (10 per 5 minutes) unless `TRUST_PROXY` is set | a live demo that switches accounts often can be locked out | Phase 2 |
+
+Finding 1 was fixed in Phase 1.
+
+## Context
+
+The original university report has not been provided; requirements come from the owner's roadmap and
+upgrade prompts. Knowledge documents are demonstration text, not clinically reviewed.

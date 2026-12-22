@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useFeedback } from "@/components/feedback";
 import { Badge, Empty, ErrorNote, Load, Note, Page } from "@/components/ui";
 import { api, clock, today, useApi, when } from "@/lib/api";
 import type { Appointment, Department, Doctor } from "@/lib/types";
@@ -13,10 +14,17 @@ export default function Appointments() {
   const [day, setDay] = useState(today());
   const slots = useApi<{ starts_at: string }[]>(doctor && day ? `/doctors/${doctor}/slots?day=${day}` : null);
   const [slot, setSlot] = useState("");
+  // The command palette links here with ?doctor=ID.
+  useEffect(() => { const id = new URLSearchParams(location.search).get("doctor"); if (id) setDoctor(id); }, []);
   const [reason, setReason] = useState("");
   const [moving, setMoving] = useState<Appointment | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+  const { confirm } = useFeedback();
+  async function cancel(id: number) {
+    if (await confirm({ title: "Cancel this appointment?", body: "The time becomes available to others.", action: "Cancel appointment", danger: true }))
+      await act(() => api(`/appointments/${id}/cancel`, "POST"), "Appointment cancelled.");
+  }
 
   async function act(run: () => Promise<unknown>, message: string) {
     setError(""); setDone("");
@@ -61,13 +69,13 @@ export default function Appointments() {
       <section className="card">
         <h2 className="mb-2">Your appointments</h2>
         <Load {...mine}>{(items) => items.length === 0 ? <Empty>No appointments yet.</Empty> : (
-          <div className="overflow-x-auto"><table>
+          <div className="overflow-x-auto"><table className="stack">
             <thead><tr><th>When</th><th>Doctor</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{items.map((a) => (
               <tr key={a.id}><td>{when(a.starts_at)}</td><td>{a.doctor}</td><td><Badge value={a.status} /></td>
                 <td>{a.status === "booked" && new Date(a.starts_at) > new Date() && (<div className="flex gap-2">
                   <button className="btn-light" onClick={() => { setMoving(a); setDoctor(String(a.doctor_id)); setSlot(""); }}>Reschedule</button>
-                  <button className="btn-light" onClick={() => confirm("Cancel this appointment?") && act(() => api(`/appointments/${a.id}/cancel`, "POST"), "Appointment cancelled.")}>Cancel</button>
+                  <button className="btn-light" onClick={() => cancel(a.id)}>Cancel</button>
                 </div>)}</td></tr>
             ))}</tbody>
           </table></div>

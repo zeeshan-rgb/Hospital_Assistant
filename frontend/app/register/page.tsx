@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
+import { AuthFrame } from "@/components/AuthFrame";
 import { ErrorNote } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { User } from "@/lib/types";
@@ -21,7 +22,7 @@ export default function Register() {
   }
 
   return (
-    <main className="mx-auto max-w-md p-6 pt-12">
+    <AuthFrame>
       <form onSubmit={submit} method="post" className="card space-y-4">
         <h1>Create account</h1>
         <ErrorNote message={error} />
@@ -39,8 +40,8 @@ export default function Register() {
         <label className="flex gap-2 text-sm"><input type="checkbox" name="accept_privacy" required />
           <span>I agree that my details, appointments and uploaded reports are stored to provide this service. I can export or delete them later. Questions to the assistant may be processed by an external AI provider, so I will use demonstration data only.</span></label>
         <button className="btn w-full">Create account</button>
-        <p className="muted">Already registered? <Link className="text-teal-700 underline" href="/login">Sign in</Link></p>
+        <p className="muted">Already registered? <Link className="link" href="/login">Sign in</Link></p>
       </form>
-    </main>
+    </AuthFrame>
   );
 }

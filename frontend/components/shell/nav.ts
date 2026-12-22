@@ -1,0 +1,25 @@
+import { Activity, Bot, Building2, CalendarDays, FileText, LayoutDashboard, ScrollText, ShieldCheck, Stethoscope, Users, type LucideIcon } from "lucide-react";
+import type { Role } from "@/lib/types";
+
+export type NavItem = { href: string; label: string; icon: LucideIcon };
+
+export const NAV: Record<Role, NavItem[]> = {
+  patient: [
+    { href: "/patient", label: "Home", icon: LayoutDashboard },
+    { href: "/patient/assistant", label: "Care Concierge", icon: Bot },
+    { href: "/patient/appointments", label: "Appointments", icon: CalendarDays },
+    { href: "/patient/records", label: "Document Lab", icon: FileText },
+    { href: "/patient/profile", label: "Profile & privacy", icon: ShieldCheck },
+  ],
+  doctor: [
+    { href: "/doctor", label: "Appointments", icon: CalendarDays },
+    { href: "/doctor/patients", label: "Patients", icon: Users },
+    { href: "/doctor/schedule", label: "Schedule & profile", icon: Stethoscope },
+  ],
+  admin: [
+    { href: "/admin", label: "Overview", icon: Activity },
+    { href: "/admin/users", label: "Users", icon: Users },
+    { href: "/admin/departments", label: "Departments", icon: Building2 },
+    { href: "/admin/audit", label: "Audit log", icon: ScrollText },
+  ],
+};

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { useFeedback } from "@/components/feedback";
 import { ErrorNote, Page } from "@/components/ui";
 import { api, useApi } from "@/lib/api";
 import type { Reply } from "@/lib/types";
@@ -23,12 +24,14 @@ export default function Assistant() {
   const [busy, setBusy] = useState(false);
   const [listening, setListening] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const { confirm, attempt } = useFeedback();
 
   useEffect(() => { end.current?.scrollIntoView({ block: "nearest" }); }, [messages]);
 
   async function open(id: number | null) {
     setActive(id); setError("");
-    setMessages(id ? await api<Message[]>(`/assistant/sessions/${id}/messages`) : []);
+    setMessages([]);
+    if (id) await attempt(async () => setMessages(await api<Message[]>(`/assistant/sessions/${id}/messages`)));
   }
 
   async function send(e: FormEvent) {
@@ -48,9 +51,9 @@ export default function Assistant() {
   }
 
   async function remove() {
-    if (!active || !confirm("Delete this conversation permanently?")) return;
-    await api(`/assistant/sessions/${active}`, "DELETE");
-    await open(null); await sessions.reload();
+    if (!active || !(await confirm({ title: "Delete this conversation?", body: "This cannot be undone.", action: "Delete", danger: true }))) return;
+    if (await attempt(() => api(`/assistant/sessions/${active}`, "DELETE"), "Conversation deleted.")) await open(null);
+    await sessions.reload();
   }
 
   function listen() {
@@ -73,7 +76,7 @@ export default function Assistant() {
   }
 
   return (
-    <Page title="Health assistant" hint="General education with sources. It does not diagnose or prescribe. In an emergency call 112.">
+    <Page title="Care Concierge" hint="General education with sources. It does not diagnose or prescribe. In an emergency call 112.">
       <div className="flex flex-wrap items-center gap-2">
         <select aria-label="Conversation" className="input !w-64" value={active ?? ""} onChange={(e) => void open(e.target.value ? Number(e.target.value) : null)}>
           <option value="">New conversation</option>
@@ -88,14 +91,14 @@ export default function Assistant() {
       <div className="card space-y-3" aria-live="polite">
         {messages.length === 0 && <p className="muted">Try: “What is HbA1c?” or “What does hypertension mean?”</p>}
         {messages.map((m) => m.role === "user" ? (
-          <p key={m.id} className="ml-auto w-fit max-w-[80%] rounded-xl bg-teal-700 px-4 py-2 text-sm text-white">{m.content}</p>
+          <p key={m.id} className="ml-auto w-fit max-w-[80%] rounded-xl bg-primary px-4 py-2 text-sm text-white">{m.content}</p>
         ) : (
-          <article key={m.id} className={`max-w-[90%] rounded-xl px-4 py-3 text-sm ${m.meta.kind === "emergency" ? "border-2 border-red-500 bg-red-50 font-medium" : "bg-slate-100"}`}>
+          <article key={m.id} className={`max-w-[90%] rounded-xl px-4 py-3 text-sm ${m.meta.kind === "emergency" ? "border-2 border-danger bg-danger-soft font-medium" : "bg-subtle"}`}>
             <p className="whitespace-pre-wrap">{m.content}</p>
             {!!m.meta.references?.length && (
-              <details className="mt-2"><summary className="cursor-pointer text-teal-800">Sources ({m.meta.references.length})</summary>
+              <details className="mt-2"><summary className="cursor-pointer text-accent-ink">Sources ({m.meta.references.length})</summary>
                 {m.meta.references.map((r) => (
-                  <blockquote key={r.chunk_id} className="mt-2 border-l-2 border-teal-400 pl-3">
+                  <blockquote key={r.chunk_id} className="mt-2 border-l-2 border-accent pl-3">
                     <b>{r.title}</b>, page {r.page}<span className="muted block">{r.publisher} · {r.published_on} · v{r.version}</span>
                     {/^https?:\/\//.test(r.source_url) && <a className="underline" href={r.source_url} target="_blank" rel="noreferrer">Open source</a>}
                     <p className="mt-1">{r.text}</p>

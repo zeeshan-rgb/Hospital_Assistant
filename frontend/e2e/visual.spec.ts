@@ -1,0 +1,69 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, Page, test } from "@playwright/test";
+import path from "node:path";
+
+const SHOTS = path.resolve(__dirname, "../../docs/screenshots");
+const WIDTHS = [1920, 1440, 768, 390];
+const ROLES = {
+  public: { email: "", pages: ["/", "/login", "/register"] },
+  patient: { email: "patient@demo.example.com", pages: ["/patient", "/patient/assistant", "/patient/appointments", "/patient/records", "/patient/profile"] },
+  doctor: { email: "asha@demo.example.com", pages: ["/doctor", "/doctor/patients", "/doctor/schedule"] },
+  admin: { email: "admin@demo.example.com", pages: ["/admin", "/admin/users", "/admin/departments", "/admin/audit"] },
+};
+
+async function signIn(page: Page, email: string) {
+  const response = await page.request.post("/api/auth/login", { headers: { "x-requested-with": "hospital-app" }, data: { email, password: "Demo-Pass-2026!" } });
+  expect(response.ok()).toBeTruthy();
+}
+
+/** No sideways scrolling at any width, and no serious accessibility violation in either theme. */
+for (const [role, { email, pages }] of Object.entries(ROLES)) {
+  test(`${role} screens: layout and accessibility`, async ({ page }) => {
+    test.setTimeout(240_000);
+    if (email) await signIn(page, email);
+    const problems: string[] = [];
+    for (const theme of ["light", "dark"]) {
+      await page.goto("/login");
+      await page.evaluate((t) => localStorage.setItem("mn-theme", t), theme);
+      for (const url of pages) {
+        if (!email || url !== "/login") await page.goto(url);
+        await page.waitForLoadState("networkidle");
+        const name = `${url.replace(/^\//, "").replace(/\//g, "-") || "landing"}-${theme}`;
+        for (const width of WIDTHS) {
+          await page.setViewportSize({ width, height: width < 800 ? 844 : 900 });
+          const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+          if (overflow > 1) problems.push(`${name} overflows by ${overflow}px at ${width}`);
+          if (width === 1440 || (width === 390 && theme === "light")) await page.screenshot({ path: `${SHOTS}/${name}-${width}.png` });
+        }
+        await page.setViewportSize({ width: 1440, height: 900 });
+        const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
+        for (const v of scan.violations.filter((v) => v.impact === "serious" || v.impact === "critical"))
+          problems.push(`${name}: ${v.id} (${v.nodes.length}) ${v.nodes[0].target.join(" ")}`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+test("command palette, theme, sidebar and confirm dialog work", async ({ page }) => {
+  await signIn(page, "admin@demo.example.com");
+  await page.goto("/admin");
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await page.keyboard.press("Control+k");
+  await page.getByRole("combobox", { name: "Search" }).fill("asha");
+  await page.getByRole("option", { name: /Asha Rao/ }).click();
+  await expect(page).toHaveURL(/\/admin\/users\?q=/);
+  await expect(page.getByRole("cell", { name: "asha@demo.example.com" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Deactivate" }).click();
+  await page.getByRole("button", { name: "Go back" }).click();
+  await expect(page.getByRole("button", { name: "Deactivate" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Switch light or dark theme" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.getByRole("button", { name: "Collapse menu" }).click();
+  await expect(page.getByRole("button", { name: "Collapse menu" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /Notifications/ }).click();
+  await expect(page.getByRole("heading", { name: "Notifications" })).toBeVisible();
+});

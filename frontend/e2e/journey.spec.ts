@@ -13,7 +13,7 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await signIn(patient, "patient@demo.example.com");
   await expect(patient.getByRole("heading", { name: "Your dashboard" })).toBeVisible();
 
-  await patient.getByRole("link", { name: "Assistant" }).click();
+  await patient.getByRole("link", { name: "Care Concierge" }).click();
   await patient.getByLabel("Your question").fill("What is HbA1c?");
   await patient.getByRole("button", { name: "Send" }).click();
   await expect(patient.getByText(/Sources \(\d\)/).first()).toBeVisible();
@@ -21,7 +21,7 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await patient.getByRole("button", { name: "Send" }).click();
   await expect(patient.getByText(/Call 112/).first()).toBeVisible();
 
-  await patient.getByRole("link", { name: "Medical reports" }).click();
+  await patient.getByRole("link", { name: "Document Lab" }).click();
   await patient.getByLabel("PDF report").setInputFiles(path.resolve(__dirname, "../../data/synthetic_seed_data/sample_lab_report.pdf"));
   await patient.getByRole("button", { name: "Upload" }).click();
   await expect(patient.getByRole("cell", { name: "Haemoglobin" })).toBeVisible();
@@ -34,7 +34,9 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   if (day.getUTCDay() === 0) day.setUTCDate(day.getUTCDate() + 1); // demo doctors rest on Sunday
   await patient.getByLabel("Date").fill(day.toISOString().slice(0, 10));
   await patient.getByRole("group", { name: "Free times" }).getByRole("button").first().click();
-  await patient.getByRole("button", { name: /^Confirm / }).click();
+  const confirmButton = patient.getByRole("button", { name: /^Confirm / });
+  const booked = (await confirmButton.textContent())!.replace(/^Confirm /, "").trim();
+  await confirmButton.click();
   await expect(patient.getByText("Appointment booked.")).toBeVisible();
 
   await patient.getByRole("link", { name: "Profile & privacy" }).click();
@@ -55,8 +57,21 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await expect(admin.getByRole("cell", { name: "consent.granted" }).first()).toBeVisible();
 
   await patient.setViewportSize({ width: 390, height: 800 });
-  await patient.getByRole("link", { name: "Dashboard" }).click();
+  await patient.getByRole("button", { name: "Open menu" }).click();
+  await patient.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Home" }).click();
   await expect(patient.getByRole("heading", { name: "Your dashboard" })).toBeVisible();
+  // Leave the demo data as it was found, using the same confirm dialog a person would.
+  await patient.getByRole("button", { name: "Open menu" }).click();
+  await patient.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Document Lab" }).click();
+  await patient.getByRole("button", { name: "Delete" }).first().click();
+  await patient.getByRole("button", { name: "Delete report" }).click();
+  await expect(patient.getByText("Report deleted.")).toBeVisible();
+  await patient.getByRole("button", { name: "Open menu" }).click();
+  await patient.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Appointments" }).click();
+  await patient.getByRole("row").filter({ hasText: booked }).getByRole("button", { name: "Cancel" }).click();
+  await patient.getByRole("button", { name: "Cancel appointment" }).click();
+  await expect(patient.getByText("Appointment cancelled.")).toBeVisible();
+
   const overflow = await patient.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });

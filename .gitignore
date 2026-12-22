@@ -15,3 +15,8 @@ test-results/
 playwright-report/
 *.log
 .claude/
+
+# Local screenshots can show whoever registered on this machine
+docs/screenshots/
+frontend/test-results/
+frontend/playwright-report/

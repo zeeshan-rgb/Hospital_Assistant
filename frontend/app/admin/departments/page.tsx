@@ -24,7 +24,7 @@ export default function Departments() {
       </form>
       <section className="card">
         <Load {...departments}>{(items) => items.length === 0 ? <Empty>No departments.</Empty>
-          : <ul className="divide-y divide-slate-100 text-sm">{items.map((d) => <li key={d.id} className="py-2"><b>{d.name}</b><span className="muted block">{d.description}</span></li>)}</ul>}</Load>
+          : <ul className="divide-y divide-line text-sm">{items.map((d) => <li key={d.id} className="py-2"><b>{d.name}</b><span className="muted block">{d.description}</span></li>)}</ul>}</Load>
       </section>
     </Page>
   );

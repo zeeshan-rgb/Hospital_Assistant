@@ -6,7 +6,7 @@ export function ResultsTable({ record }: { record: MedicalRecord }) {
   return (
     <div className="space-y-2">
       {report_date && <p className="muted">Report date: {report_date}</p>}
-      {warnings.map((w) => <p key={w} className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{w}</p>)}
+      {warnings.map((w) => <p key={w} className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-ink">{w}</p>)}
       {tests.length === 0 ? <Empty>No values extracted.</Empty> : (
         <div className="overflow-x-auto"><table>
           <thead><tr><th>Test</th><th>Result</th><th>Unit</th><th>Printed range</th><th>Page</th><th>Extraction confidence</th></tr></thead>
