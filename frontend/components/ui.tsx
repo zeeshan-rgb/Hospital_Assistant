@@ -13,10 +13,11 @@ export const Loading = () => <div aria-label="Loading" className="h-24 animate-p
 
 const tones: Record<string, string> = {
   booked: "bg-success-soft text-accent-ink", completed: "bg-subtle text-ink", cancelled: "bg-danger-soft text-danger-ink",
+  extracted: "bg-success-soft text-accent-ink", partial: "bg-warning-soft text-warning-ink", needs_ocr: "bg-warning-soft text-warning-ink",
   high: "bg-success-soft text-accent-ink", medium: "bg-warning-soft text-warning-ink", low: "bg-danger-soft text-danger-ink",
 };
 export const Badge = ({ value }: { value: string }) =>
-  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tones[value] ?? "bg-subtle text-ink"}`}>{value}</span>;
+  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tones[value] ?? "bg-subtle text-ink"}`}>{value.replace("_", " ")}</span>;
 
 /** Shows the error, a skeleton, or the content once data has arrived. */
 export function Load<T>({ data, error, children }: { data: T | undefined; error: string; children: (d: T) => ReactNode }) {

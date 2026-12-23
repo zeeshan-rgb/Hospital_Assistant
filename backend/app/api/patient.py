@@ -23,7 +23,7 @@ from ..models import (
     User,
 )
 from ..services.appointments import tz
-from .common import appointment_out, consultation_out, record_out
+from .common import appointment_out, consultation_out, doctor_out, record_out
 
 router = APIRouter(tags=["patient"])
 
@@ -73,15 +73,45 @@ def reminders(patient: Patient = Depends(security.current_patient), db: Session 
 
 @router.get("/timeline")
 def timeline(patient: Patient = Depends(security.current_patient), db: Session = Depends(get_db)):
-    events = [{"at": a.starts_at, "type": "appointment", "title": f"Appointment with {a.doctor.user.full_name}",
-               "detail": a.status} for a in db.scalars(select(Appointment).where(
-                   Appointment.patient_id == patient.id)).unique()]
-    events += [{"at": r.uploaded_at, "type": "report", "title": r.title, "detail": "Uploaded"}
+    """Everything that happened with this patient, newest first. Each entry says where it came from."""
+    def event(key, at, kind, title, detail, source, href):
+        return {"key": f"{kind}-{key}", "at": at, "type": kind, "title": title, "detail": detail,
+                "source": source, "href": href}
+
+    events = [event(a.id, a.starts_at, "appointment", f"Appointment with {a.doctor.user.full_name}",
+                    " · ".join(filter(None, [a.status, a.reason])), "Hospital booking system", "/patient/appointments")
+              for a in db.scalars(select(Appointment).where(Appointment.patient_id == patient.id)).unique()]
+    events += [event(r.id, r.uploaded_at, "report", r.title, f"{r.page_count} page(s) uploaded",
+                     "Uploaded by you", "/patient/records")
                for r in db.scalars(select(MedicalRecord).where(MedicalRecord.patient_id == patient.id))]
-    events += [{"at": c.created_at, "type": "consultation",
-                "title": f"Consultation with {c.appointment.doctor.user.full_name}",
-                "detail": c.patient_summary} for c in my_consultations(db, patient.id)]
+    for c in my_consultations(db, patient.id):
+        doctor = c.appointment.doctor.user.full_name
+        events.append(event(c.id, c.created_at, "consultation", f"Consultation with {doctor}", c.patient_summary,
+                            f"Recorded by {doctor}", None))
+    shared = db.execute(select(Handover, User.full_name).join(Doctor, Doctor.id == Handover.doctor_id)
+                        .join(User, User.id == Doctor.user_id).where(Handover.patient_id == patient.id))
+    events += [event(h.id, h.created_at, "summary", f"Visit summary sent to {name}", h.summary,
+                     "Written by you", "/patient/prepare") for h, name in shared]
     return sorted(events, key=lambda e: e["at"], reverse=True)
+
+
+@router.get("/care-team")
+def care_team(patient: Patient = Depends(security.current_patient), db: Session = Depends(get_db)):
+    """Doctors the patient has a current or past appointment with, and what each may read."""
+    now = datetime.now(timezone.utc)
+    visits: dict[int, list[Appointment]] = {}
+    for a in db.scalars(select(Appointment).where(
+            Appointment.patient_id == patient.id, Appointment.status != "cancelled")
+            .order_by(Appointment.starts_at)).unique():
+        visits.setdefault(a.doctor_id, []).append(a)
+    shares = db.execute(select(Consent.doctor_id, Consent.purpose).where(
+        Consent.patient_id == patient.id, Consent.revoked_at.is_(None))).all()
+    team = [{**doctor_out(rows[0].doctor),
+             "next_visit": next((a.starts_at for a in rows if a.status == "booked" and a.starts_at > now), None),
+             "last_visit": next((a.starts_at for a in reversed(rows) if a.starts_at <= now), None),
+             "shares": sorted(purpose for doctor_id, purpose in shares if doctor_id == rows[0].doctor_id)}
+            for rows in visits.values()]
+    return sorted(team, key=lambda d: d["name"])
 
 
 @router.get("/consents")

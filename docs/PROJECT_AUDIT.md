@@ -48,3 +48,8 @@ reports uploaded before this change have none. A separate extraction table waits
 
 Checks: 124 backend tests, 7 browser tests (6 in one run, the journey rerun after correcting its
 assertion), Ruff and ESLint clean.
+
+## Phase 3 update
+
+Finding 11 fixed: symptom guidance has a screen (Visit preparation). Timeline entries now name their
+source, and `/care-team` lists the patient's doctors with what each may read.

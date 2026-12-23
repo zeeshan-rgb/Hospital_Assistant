@@ -9,3 +9,5 @@ export type Prescription = { id: number; medication: string; dosage: string; ins
 export type Consultation = { id: number; date: string; doctor: string; patient_summary: string; notes?: string; prescriptions: Prescription[] };
 export type Reference = { chunk_id: number; title: string; publisher: string; source_url: string; published_on: string; version: string; page: number; text: string };
 export type Reply = { kind: "answer" | "emergency" | "restricted" | "abstain"; answer: string; references: Reference[]; notice: string };
+export type TimelineEvent = { key: string; at: string; type: "appointment" | "report" | "consultation" | "summary"; title: string; detail: string; source: string; href: string | null };
+export type CareMember = Doctor & { next_visit: string | null; last_visit: string | null; shares: string[] };

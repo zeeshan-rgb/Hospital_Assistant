@@ -11,7 +11,7 @@ async function signIn(page: Page, email: string) {
 test("patient, doctor and admin journey", async ({ browser }) => {
   const patient = await (await browser.newContext()).newPage();
   await signIn(patient, "patient@demo.example.com");
-  await expect(patient.getByRole("heading", { name: "Your dashboard" })).toBeVisible();
+  await expect(patient.getByRole("heading", { name: /, Demo Patient$/ })).toBeVisible();
 
   await patient.getByRole("link", { name: "Care Concierge" }).click();
   await patient.getByLabel("Your question").fill("What is HbA1c?");
@@ -44,6 +44,19 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await patient.getByRole("button", { name: "Allow access to reports" }).click();
   await expect(patient.getByText("Access granted.")).toBeVisible();
 
+  await patient.getByRole("link", { name: "Visit preparation" }).click();
+  await patient.getByLabel("What are you experiencing?").fill("Mild headache in the evenings");
+  await patient.getByRole("button", { name: "Prepare my notes" }).click();
+  await expect(patient.getByText("Questions to think about")).toBeVisible();
+  await patient.getByLabel("Doctor", { exact: true }).selectOption({ label: "Dr. Asha Rao (your care team)" });
+  await patient.getByRole("button", { name: "Send summary" }).click();
+  await patient.getByRole("dialog").getByRole("button", { name: "Send summary" }).click();
+  await expect(patient.getByText("Summary sent.")).toBeVisible();
+
+  await patient.getByRole("link", { name: "Health timeline" }).click();
+  await patient.getByRole("button", { name: "Sent summaries" }).click();
+  await expect(patient.getByText(/Mild headache in the evenings/).first()).toBeVisible();
+
   const doctor = await (await browser.newContext()).newPage();
   await signIn(doctor, "asha@demo.example.com");
   await doctor.getByRole("link", { name: "Open" }).first().click();
@@ -59,7 +72,7 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await patient.setViewportSize({ width: 390, height: 800 });
   await patient.getByRole("button", { name: "Open menu" }).click();
   await patient.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Home" }).click();
-  await expect(patient.getByRole("heading", { name: "Your dashboard" })).toBeVisible();
+  await expect(patient.getByRole("heading", { name: /, Demo Patient$/ })).toBeVisible();
   // Leave the demo data as it was found, using the same confirm dialog a person would.
   await patient.getByRole("button", { name: "Open menu" }).click();
   await patient.getByRole("dialog", { name: "Menu" }).getByRole("link", { name: "Document Lab" }).click();

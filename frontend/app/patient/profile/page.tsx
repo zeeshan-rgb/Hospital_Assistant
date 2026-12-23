@@ -32,11 +32,8 @@ export default function ProfilePage() {
 
   function share(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.currentTarget));
-    const doctor_id = Number(f.doctor_id);
-    void act(() => f.summary
-      ? api("/handovers", "POST", { doctor_id, summary: f.summary })
-      : api("/consents", "POST", { doctor_id, purpose: "records" }), f.summary ? "Summary sent." : "Access granted.");
+    const doctor_id = Number(new FormData(e.currentTarget).get("doctor_id"));
+    void act(() => api("/consents", "POST", { doctor_id, purpose: "records" }), "Access granted.");
   }
 
   async function exportData() {
@@ -83,13 +80,6 @@ export default function ProfilePage() {
             </li>
           ))}</ul>
         )}</Load>
-      </section>
-      <section className="card">
-        <form onSubmit={share} className="space-y-2">
-          <h2>Send a summary to a doctor</h2>
-          <textarea name="summary" aria-label="Summary for the doctor" className="input" rows={4} minLength={5} maxLength={3000} required placeholder="What you want the doctor to know before the visit" />
-          <div className="flex flex-wrap gap-2">{doctorSelect}<button className="btn">Send summary</button></div>
-        </form>
       </section>
       <section className="card flex flex-wrap gap-2">
         <button className="btn-light" onClick={exportData}>Download my data</button>
