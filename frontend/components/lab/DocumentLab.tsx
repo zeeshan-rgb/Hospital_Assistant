@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import { Check, Download, RefreshCw } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { useFeedback } from "@/components/feedback";
@@ -12,6 +13,7 @@ type Explanation = { items: { name: string; explanation: string | null; referenc
 
 /** Original on the left, extracted values on the right, extraction quality below. */
 export function DocumentLab({ record: initial, canReview }: { record: MedicalRecord; canReview: boolean }) {
+  const t = useT();
   const [record, setRecord] = useState(initial);
   const [page, setPage] = useState(1);
   const [active, setActive] = useState<number>();
@@ -21,7 +23,7 @@ export function DocumentLab({ record: initial, canReview }: { record: MedicalRec
   const { attempt } = useFeedback();
   const { tests, warnings, report_date } = record.extracted;
   const chosen = active === undefined ? undefined : tests[active];
-  const count = (check: (t: Test) => boolean) => tests.filter(check).length;
+  const count = (check: (row: Test) => boolean) => tests.filter(check).length;
 
   function select(index: number) {
     setActive(index); setCorrecting(undefined); setPage(tests[index].page);
@@ -38,7 +40,7 @@ export function DocumentLab({ record: initial, canReview }: { record: MedicalRec
   }
   async function reprocess() {
     setBusy(true);
-    await attempt(async () => { setRecord(await api<MedicalRecord>(`/records/${record.id}/reprocess`, "POST")); setActive(undefined); setExplanation(undefined); }, "The report was read again.");
+    await attempt(async () => { setRecord(await api<MedicalRecord>(`/records/${record.id}/reprocess`, "POST")); setActive(undefined); setExplanation(undefined); }, t("The report was read again."));
     setBusy(false);
   }
 
@@ -47,42 +49,42 @@ export function DocumentLab({ record: initial, canReview }: { record: MedicalRec
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <PageViewer recordId={record.id} pages={record.pages} page={page} onPage={setPage}
           selected={chosen?.box ? { page: chosen.page, box: chosen.box } : undefined} />
-        <section aria-label="Extracted values" className="card min-w-0 !p-3">
+        <section aria-label={t("Extracted values")} className="card min-w-0 !p-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2>Extracted values</h2>
-            <button className="btn-light" disabled={tests.length === 0} onClick={explain}>Explain the terms</button>
+            <h2>{t("Extracted values")}</h2>
+            <button className="btn-light" disabled={tests.length === 0} onClick={explain}>{t("Explain the terms")}</button>
           </div>
           {explanation && <p className="muted mb-2">{explanation.notice}</p>}
           {tests.length === 0 ? <Empty>No values extracted. Please read the original.</Empty> : (
             <ul className="max-h-[70vh] space-y-2 overflow-y-auto">
-              {tests.map((t, i) => {
+              {tests.map((row, i) => {
                 const about = explanation?.items[i];
                 return (
-                  <li key={`${t.page}-${t.source_line}-${i}`} className={`rounded-xl border p-3 text-sm ${active === i ? "border-accent bg-accent-soft" : "border-line"}`}>
+                  <li key={`${row.page}-${row.source_line}-${i}`} className={`rounded-xl border p-3 text-sm ${active === i ? "border-accent bg-accent-soft" : "border-line"}`}>
                     <button className="flex w-full cursor-pointer items-start justify-between gap-3 text-left" aria-pressed={active === i} onClick={() => select(i)}>
-                      <span className="min-w-0"><span className="block font-semibold">{t.name}</span>
-                        <span className="muted">Range: {t.reference_range || "not found"} · page {t.page}</span></span>
-                      <span className="text-right"><span className="block text-base font-semibold">{t.value} <span className="text-sm font-normal">{t.unit || "(no unit)"}</span></span>
-                        <Badge value={t.confidence} /></span>
+                      <span className="min-w-0"><span className="block font-semibold">{row.name}</span>
+                        <span className="muted">{t("Range: {range} · page {page}", { range: row.reference_range || t("not found"), page: row.page })}</span></span>
+                      <span className="text-right"><span className="block text-base font-semibold">{row.value} <span className="text-sm font-normal">{row.unit || t("(no unit)")}</span></span>
+                        <Badge value={row.confidence} /></span>
                     </button>
-                    {t.review?.status === "corrected" && <p className="mt-1 font-medium text-warning-ink">Corrected by the patient: the report reads {t.review.value}</p>}
-                    {t.review?.status === "confirmed" && <p className="mt-1 flex items-center gap-1 text-success-ink"><Check className="size-4" />Checked against the original</p>}
-                    {about && <p className="mt-2">{about.explanation ?? "No explanation for this term in the approved documents."}
-                      {about.reference && <span className="muted block">Source: {about.reference.title}, page {about.reference.page}</span>}</p>}
+                    {row.review?.status === "corrected" && <p className="mt-1 font-medium text-warning-ink">{t("Corrected by the patient: the report reads {value}", { value: row.review.value })}</p>}
+                    {row.review?.status === "confirmed" && <p className="mt-1 flex items-center gap-1 text-success-ink"><Check className="size-4" />{t("Checked against the original")}</p>}
+                    {about && <p className="mt-2">{about.explanation ?? t("No explanation for this term in the approved documents.")}
+                      {about.reference && <span className="muted block">{t("Source: {source}", { source: about.reference.title })}, {t("page {n}", { n: about.reference.page })}</span>}</p>}
                     {active === i && (
                       <div className="mt-2 space-y-2">
-                        <p className="muted">Line as read: <span className="font-mono text-xs">{t.source_line}</span></p>
-                        {!t.box && <p className="muted">Position unknown. {canReview && "Use “Read again” below to add it."}</p>}
+                        <p className="muted">{t("Line as read:")} <span className="font-mono text-xs">{row.source_line}</span></p>
+                        {!row.box && <p className="muted">{t("Position unknown.")} {canReview && t("Use “Read again” below to add it.")}</p>}
                         {canReview && (correcting === i ? (
                           <form onSubmit={(e) => correct(e, i)} className="flex flex-wrap gap-2">
-                            <input name="value" aria-label="Value printed on the report" className="input !w-40" required maxLength={40} autoFocus defaultValue={t.review?.value || t.value} />
-                            <button className="btn">Save correction</button>
+                            <input name="value" aria-label={t("Value printed on the report")} className="input !w-40" required maxLength={40} autoFocus defaultValue={row.review?.value || row.value} />
+                            <button className="btn">{t("Save correction")}</button>
                           </form>
                         ) : (
                           <div className="flex flex-wrap gap-2">
-                            <button className="btn-light" onClick={() => review(i, "confirmed")}>Matches the original</button>
-                            <button className="btn-light" onClick={() => setCorrecting(i)}>Does not match</button>
-                            {t.review && <button className="btn-light" onClick={() => review(i, "clear")}>Undo</button>}
+                            <button className="btn-light" onClick={() => review(i, "confirmed")}>{t("Matches the original")}</button>
+                            <button className="btn-light" onClick={() => setCorrecting(i)}>{t("Does not match")}</button>
+                            {row.review && <button className="btn-light" onClick={() => review(i, "clear")}>{t("Undo")}</button>}
                           </div>
                         ))}
                       </div>
@@ -95,22 +97,22 @@ export function DocumentLab({ record: initial, canReview }: { record: MedicalRec
         </section>
       </div>
 
-      <section className="card space-y-3" aria-label="Extraction quality">
+      <section className="card space-y-3" aria-label={t("Extraction quality")}>
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="mr-auto">Extraction quality</h2>
+          <h2 className="mr-auto">{t("Extraction quality")}</h2>
           <button className="btn-light" disabled={tests.length === 0} onClick={() => download(record, "csv")}><Download className="size-4" />CSV</button>
           <button className="btn-light" onClick={() => download(record, "json")}><Download className="size-4" />JSON</button>
-          <a className="btn-light" href={`/api/records/${record.id}/file`} target="_blank" rel="noreferrer">Open original PDF</a>
-          {canReview && <button className="btn-light" disabled={busy} onClick={reprocess}><RefreshCw className="size-4" />{busy ? "Reading…" : "Read again"}</button>}
+          <a className="btn-light" href={`/api/records/${record.id}/file`} target="_blank" rel="noreferrer">{t("Open original PDF")}</a>
+          {canReview && <button className="btn-light" disabled={busy} onClick={reprocess}><RefreshCw className="size-4" />{t(busy ? "Reading…" : "Read again")}</button>}
         </div>
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-5">
-          {[["Values found", tests.length], ["High confidence", count((t) => t.confidence === "high")], ["With a missing field", count((t) => t.missing.length > 0)],
-            ["Checked", count((t) => !!t.review)], ["Report date", report_date || "not found"]].map(([label, value]) => (
-            <div key={label}><dt className="muted">{label}</dt><dd className="text-lg font-semibold">{value}</dd></div>
+          {[["Values found", tests.length], ["High confidence", count((row) => row.confidence === "high")], ["With a missing field", count((row) => row.missing.length > 0)],
+            ["Checked", count((row) => !!row.review)], ["Report date", report_date || t("not found")]].map(([label, value]) => (
+            <div key={label}><dt className="muted">{t(String(label))}</dt><dd className="text-lg font-semibold">{value}</dd></div>
           ))}
         </dl>
         {warnings.map((w) => <p key={w} className="rounded-lg bg-warning-soft px-3 py-2 text-sm text-warning-ink">{w}</p>)}
-        <p className="muted">Uploaded {when(record.uploaded_at)}. Confidence describes how completely a line was read, not whether a result is normal. Only your doctor can interpret values.</p>
+        <p className="muted">{t("Uploaded {when}. Confidence describes how completely a line was read, not whether a result is normal. Only your doctor can interpret values.", { when: when(record.uploaded_at) })}</p>
       </section>
     </div>
   );

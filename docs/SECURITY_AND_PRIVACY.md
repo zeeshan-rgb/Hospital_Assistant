@@ -19,6 +19,7 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
 - No automatic retention policy. Account deletion removes all linked rows; real hospitals must retain some.
 - Audit log is an ordinary table, not tamper-evident.
 - Groq receives assistant questions and passages; no data processing agreement is in place.
+- Voice input uses the browser's speech service (Edge and Chrome send audio to the vendor). It is optional and labelled on screen.
 - With a patient's separate "AI-assisted summaries" consent, a doctor can also send that patient's visit
   reason, written summaries, the doctor's own notes and shared report values to Groq. Name, email and
   phone-like numbers are removed first; other identifying free text is not detected. Use synthetic data only.

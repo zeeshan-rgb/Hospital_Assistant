@@ -93,3 +93,14 @@ early or late arrival, Poisson walk-ins, one first-come queue, log-normal consul
 records and is not validated against a real clinic. `POST /api/admin/careflow/simulate` takes one or two
 scenarios and 10 to 200 repeats. Scenarios and runs are not stored (the planned tables were not created);
 the same inputs and seed reproduce a result, and results can be exported as CSV.
+
+## Languages and voice (Phase 9)
+
+The patient portal can be shown in English, Hindi or Telugu (`lib/strings.ts`, English text as the key).
+Doctor and admin portals stay in English. Also still English: notifications, the command palette, server
+error messages, timeline entries, reminder and consultation text, symptom-guidance replies other than the
+emergency message and notice, document warnings, and date formatting. No native speaker has reviewed the
+translations. Voice input uses the browser's speech service, which may send audio to its vendor; the
+screen says so, and the text is never sent without pressing Send. Read-aloud picks the voice from the
+reply's script and says so when the device has none. Voice is tested with a stand-in for the browser
+service, not with a real microphone or installed voices.

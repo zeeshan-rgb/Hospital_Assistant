@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 import { CheckCircle2, TriangleAlert, X } from "lucide-react";
 import { createContext, FormEvent, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 
@@ -19,6 +20,7 @@ export const useFeedback = () => {
 };
 
 export function FeedbackProvider({ children }: { children: ReactNode }) {
+  const t = useT();
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [typed, setTyped] = useState("");
@@ -28,7 +30,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((text: string, error = false) => {
     const id = Date.now() + Math.random();
     setToasts((all) => [...all, { id, text, error }]);
-    setTimeout(() => setToasts((all) => all.filter((t) => t.id !== id)), error ? 8000 : 4000);
+    setTimeout(() => setToasts((all) => all.filter((x) => x.id !== id)), error ? 8000 : 4000);
   }, []);
   const confirm = useCallback((next: Ask) => new Promise<boolean>((resolve) => { answer.current = resolve; setTyped(""); setAsk(next); }), []);
   const attempt = useCallback(async (run: () => Promise<unknown>, success?: string) => {
@@ -48,22 +50,22 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
             <h2 id="confirm-title">{ask.title}</h2>
             {ask.body && <p className="muted">{ask.body}</p>}
             {ask.typeToConfirm && (
-              <label className="block text-sm">Type <b>{ask.typeToConfirm}</b> to confirm
+              <label className="block text-sm">{t("Type {word} to confirm", { word: ask.typeToConfirm })}
                 <input className="input mt-1" value={typed} onChange={(e) => setTyped(e.target.value)} autoFocus /></label>
             )}
             <div className="flex justify-end gap-2">
-              <button type="button" className="btn-light" onClick={() => close(false)}>Go back</button>
+              <button type="button" className="btn-light" onClick={() => close(false)}>{t("Go back")}</button>
               <button className={ask.danger ? "btn-danger" : "btn"} disabled={!!ask.typeToConfirm && typed !== ask.typeToConfirm}>{ask.action}</button>
             </div>
           </form>
         </dialog>
       )}
       <div aria-live="polite" className="fixed bottom-4 right-4 z-50 flex w-[min(22rem,92vw)] flex-col gap-2">
-        {toasts.map((t) => (
-          <div key={t.id} role={t.error ? "alert" : "status"} className={`page-enter flex items-start gap-2 rounded-xl border border-line px-3 py-2.5 text-sm shadow-card ${t.error ? "bg-danger-soft text-danger-ink" : "bg-surface"}`}>
-            {t.error ? <TriangleAlert className="mt-0.5 size-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" />}
-            <span className="flex-1">{t.text}</span>
-            <button aria-label="Dismiss" className="cursor-pointer" onClick={() => setToasts((all) => all.filter((x) => x.id !== t.id))}><X className="size-4" /></button>
+        {toasts.map((item) => (
+          <div key={item.id} role={item.error ? "alert" : "status"} className={`page-enter flex items-start gap-2 rounded-xl border border-line px-3 py-2.5 text-sm shadow-card ${item.error ? "bg-danger-soft text-danger-ink" : "bg-surface"}`}>
+            {item.error ? <TriangleAlert className="mt-0.5 size-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-accent" />}
+            <span className="flex-1">{item.text}</span>
+            <button aria-label="Dismiss" className="cursor-pointer" onClick={() => setToasts((all) => all.filter((x) => x.id !== item.id))}><X className="size-4" /></button>
           </div>
         ))}
       </div>

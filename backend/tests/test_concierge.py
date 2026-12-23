@@ -60,3 +60,13 @@ def test_history_search_and_feedback(patient):
     assert patient.get(url + "/messages").json()[1]["meta"]["feedback"] == "up"
     assert register("concierge.third@demo.example.com").put(target, json={"rating": "down"}).status_code == 404
     assert patient.put(f"{url}/messages/{said[0]['id']}/feedback", json={"rating": "up"}).status_code == 404
+
+
+@pytest.mark.parametrize("question,tool", [
+    ("मेरी अपॉइंटमेंट दिखाएँ", "appointments"), ("मेरी रिपोर्ट दिखाएँ", "reports"), ("मेरी दवाइयाँ दिखाएँ", "medicines"),
+    ("कार्डियोलॉजिस्ट के साथ अपॉइंटमेंट बुक करें", "book"), ("నా అపాయింట్‌మెంట్లు చూపించు", "appointments"),
+    ("నా రిపోర్టులు చూపించు", "reports"), ("నా మందులు చూపించు", "medicines"),
+    ("కార్డియాలజిస్ట్‌తో అపాయింట్‌మెంట్ బుక్ చేయండి", "book"),
+])
+def test_the_translated_examples_work_without_a_model(patient, question, tool):
+    assert ask(patient, question, "hi" if question.startswith(("म", "क")) else "te").get("tool") == tool

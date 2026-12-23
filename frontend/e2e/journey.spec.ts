@@ -9,6 +9,7 @@ async function signIn(page: Page, email: string) {
 }
 
 test("patient, doctor and admin journey", async ({ browser }) => {
+  test.setTimeout(240_000);  // three portals, and the model may be a live one
   const patient = await (await browser.newContext()).newPage();
   await signIn(patient, "patient@demo.example.com");
   await expect(patient.getByRole("heading", { name: /, Demo Patient$/ })).toBeVisible();
@@ -48,9 +49,14 @@ test("patient, doctor and admin journey", async ({ browser }) => {
 
   await patient.getByRole("link", { name: "Appointments" }).click();
   await patient.getByLabel("Doctor").selectOption({ label: "Dr. Asha Rao · General Physician" });
-  const day = new Date(Date.now() + 2 * 86_400_000);
-  if (day.getUTCDay() === 0) day.setUTCDate(day.getUTCDate() + 1); // demo doctors rest on Sunday
-  await patient.getByLabel("Date").fill(day.toISOString().slice(0, 10));
+  // Earlier runs use up slots, so take the first day from the day after tomorrow that still has one.
+  const { id } = (await (await patient.request.get("/api/doctors")).json()).find((d: { name: string }) => d.name === "Dr. Asha Rao");
+  let date = "";
+  for (let ahead = 2; ahead < 60 && !date; ahead++) {
+    const candidate = new Date(Date.now() + ahead * 86_400_000).toISOString().slice(0, 10);
+    if ((await (await patient.request.get(`/api/doctors/${id}/slots?day=${candidate}`)).json()).length) date = candidate;
+  }
+  await patient.getByLabel("Date").fill(date);
   await patient.getByRole("group", { name: "Free times" }).getByRole("button").first().click();
   const confirmButton = patient.getByRole("button", { name: /^Confirm / });
   const booked = (await confirmButton.textContent())!.replace(/^Confirm /, "").trim();
