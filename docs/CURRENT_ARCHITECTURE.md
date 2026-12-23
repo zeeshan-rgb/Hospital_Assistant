@@ -55,7 +55,11 @@ Overlapping appointments for a doctor or a patient are rejected by two exclusion
 - UI uses a few local Tailwind components rather than shadcn/ui.
 - Rate limiting is in memory, so run one API process.
 
-## FHIR R4 mapping (design only, no ABDM integration)
+## FHIR R4 mapping (partly built, no ABDM integration)
+
+`GET /api/export/fhir` gives a patient their own data as a Bundle of Patient, Appointment,
+DocumentReference and Observation resources (`services/fhir.py`). It is not validated against a profile
+and uses no code systems. The other rows below are design only.
 
 | Table | FHIR resource |
 | --- | --- |
@@ -64,7 +68,7 @@ Overlapping appointments for a doctor or a patient are rejected by two exclusion
 | departments | Organization |
 | appointments | Appointment |
 | consultations | Encounter |
-| medical_records | DiagnosticReport |
+| medical_records | DocumentReference (built) |
 | extracted tests | Observation |
 | prescriptions | MedicationRequest |
 

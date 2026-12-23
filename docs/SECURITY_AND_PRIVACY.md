@@ -9,14 +9,25 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
 - Role checks on the server; a doctor needs an appointment to see a patient, plus consent to see reports.
 - PDF type, size, page and password checks; generated file names; authorised, no-store downloads.
 - Rate limits on registration, login, upload and assistant; audit log without clinical content.
-- Consent grant and withdrawal, data export, account deletion.
+- Consent grant and withdrawal, data export (also as a FHIR bundle), account deletion.
+- Password change (signs out other sessions) and single-use, 30-minute reset links that an administrator
+  issues; the link is audited and the account holder is notified.
+- Content-Security-Policy and Permissions-Policy on the web app; uploads must declare their size.
+- Old conversations and audit entries can be deleted with `scripts/retention.py`.
+- `npm audit` of the web app's runtime packages reported no known vulnerabilities on 2026-12-23.
+  Python packages have not been audited.
 
 ## Known gaps before any real use
 
-- No password reset, email verification or multi-factor authentication.
+- No email verification or multi-factor authentication. Reset relies on an administrator checking who is
+  asking; an administrator could use a link to take over a patient or doctor account. A forgotten
+  administrator password can only be fixed in the database.
+- The content policy still allows inline scripts, so it limits where content loads from, not injected markup.
+- Rate limits are held in one API process's memory.
 - Uploaded files and database are not encrypted at rest by the application; TLS must be added in front.
 - No malware scanning of uploads; PDFs are parsed in the API process.
-- No automatic retention policy. Account deletion removes all linked rows; real hospitals must retain some.
+- Retention is run by hand and covers conversations and audit entries only. Account deletion removes all
+  linked rows; real hospitals must retain some.
 - Audit log is an ordinary table, not tamper-evident.
 - Groq receives assistant questions and passages; no data processing agreement is in place.
 - Voice input uses the browser's speech service (Edge and Chrome send audio to the vendor). It is optional and labelled on screen.

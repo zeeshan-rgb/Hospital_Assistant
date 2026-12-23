@@ -89,6 +89,21 @@ def set_active(user_id: int, body: schemas.ActiveIn, request: Request, admin: Us
     return {"ok": True}
 
 
+@router.post("/users/{user_id}/reset-code")
+def reset_code(user_id: int, request: Request, admin: User = Depends(admin_only), db: Session = Depends(get_db)):
+    """There is no email service, so an administrator passes the link on after checking who is asking."""
+    user = db.get(User, user_id)
+    if not user or not user.is_active:
+        raise HTTPException(404, "User not found")
+    if user.role == "admin":
+        raise HTTPException(403, "Administrator passwords cannot be reset from here")
+    notify(db, user.id, "An administrator created a password reset link for your account. "
+                        "If you did not ask for it, tell the hospital.")
+    security.audit(db, admin, "password.reset_issued", "user", user.id, request)
+    db.commit()
+    return {"code": security.make_reset_code(user), "minutes": 30}
+
+
 @router.post("/departments", status_code=201)
 def add_department(body: schemas.DepartmentIn, request: Request, admin: User = Depends(admin_only),
                    db: Session = Depends(get_db)):

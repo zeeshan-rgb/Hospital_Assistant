@@ -67,6 +67,14 @@ With both servers running (uses the installed Microsoft Edge):
 npm --prefix frontend run test:e2e
 ```
 
+## Old data
+
+From `backend`, count what is older than the given ages; add `--apply` to delete it:
+
+```powershell
+..\.venv\Scripts\python -m scripts.retention --conversation-days 90 --audit-days 365
+```
+
 ## Docker (not yet verified)
 
 Set `SECRET_KEY` and `POSTGRES_PASSWORD` in `.env`, then:

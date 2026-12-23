@@ -33,7 +33,8 @@ Academic title: *AI Hospital Assistant: An Intelligent AI-Powered Healthcare Pla
 | 13 | No lint step or frontend component tests | regressions found late | Phase 2 onwards |
 | 14 | Behind the web proxy all users share one login limit (10 per 5 minutes) unless `TRUST_PROXY` is set | a live demo that switches accounts often can be locked out | Phase 2 |
 
-Finding 1 was fixed in Phase 1.
+Finding 1 was fixed in Phase 1. In Phase 10, password reset (part of finding 10) was added; email
+verification and finding 6 remain.
 
 ## Context
 

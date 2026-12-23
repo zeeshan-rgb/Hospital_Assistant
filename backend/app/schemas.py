@@ -22,6 +22,16 @@ class Login(BaseModel):
     password: str = Field(max_length=128)
 
 
+class PasswordChange(BaseModel):
+    current_password: str = Field(max_length=128)
+    password: str = Password
+
+
+class PasswordReset(BaseModel):
+    code: str = Field(max_length=600)
+    password: str = Password
+
+
 class PatientProfile(BaseModel):
     full_name: str = Field(min_length=2, max_length=120)
     date_of_birth: date | None = None

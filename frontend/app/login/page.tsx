@@ -30,6 +30,7 @@ export default function Login() {
         <div><label className="label" htmlFor="password">Password</label><input className="input" id="password" name="password" type="password" autoComplete="current-password" required /></div>
         <button className="btn w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
         <p className="muted">No account? <Link className="link" href="/register">Register</Link></p>
+        <p className="muted">Forgot your password? Ask the hospital administrator for a reset link.</p>
       </form>
     </AuthFrame>
   );

@@ -5,6 +5,7 @@ import { FormEvent, useState } from "react";
 import { useFeedback } from "@/components/feedback";
 import { Empty, ErrorNote, Load, Note, Page } from "@/components/ui";
 import { api, useApi, when } from "@/lib/api";
+import { saveFile } from "@/lib/download";
 import type { Doctor } from "@/lib/types";
 
 type Profile = { full_name: string; email: string; date_of_birth: string | null; gender: string | null; phone: string | null; preferred_language: string };
@@ -39,6 +40,12 @@ export default function ProfilePage() {
     const doctor_id = Number(f.get("doctor_id"));
     const purpose = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ?? "records";
     void act(() => api("/consents", "POST", { doctor_id, purpose }), t(purpose === "ai" ? "AI assistance allowed." : "Access granted."));
+  }
+
+  async function exportFhir() {
+    await attempt(async () => {
+      saveFile("my-data.fhir.json", JSON.stringify(await api("/export/fhir"), null, 2), "application/fhir+json");
+    }, t("Your data was downloaded."));
   }
 
   async function exportData() {
@@ -89,6 +96,7 @@ export default function ProfilePage() {
       </section>
       <section className="card flex flex-wrap gap-2">
         <button className="btn-light" onClick={exportData}>{t("Download my data")}</button>
+        <button className="btn-light" onClick={exportFhir}>{t("Download in FHIR format")}</button>
         <button className="btn-light !text-danger-ink" onClick={deleteAccount}>{t("Delete my account")}</button>
       </section>
     </Page>

@@ -37,6 +37,22 @@ def make_token(user: User) -> str:
     return jwt.encode({"sub": str(user.id), "ver": user.token_version, "exp": exp}, s.secret_key, "HS256")
 
 
+def make_reset_code(user: User, minutes: int = 30) -> str:
+    """Single use: setting a password raises token_version. A separate key, so it is never a session."""
+    exp = datetime.now(timezone.utc) + timedelta(minutes=minutes)
+    claims = {"sub": str(user.id), "ver": user.token_version, "exp": exp}
+    return jwt.encode(claims, get_settings().secret_key + ":password-reset", "HS256")
+
+
+def reset_code_user(db: Session, code: str) -> User | None:
+    try:
+        claims = jwt.decode(code, get_settings().secret_key + ":password-reset", ["HS256"])
+        user = db.get(User, int(claims["sub"]))
+    except (jwt.PyJWTError, KeyError, ValueError):
+        return None
+    return user if user and user.is_active and user.token_version == claims.get("ver") else None
+
+
 def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     try:
         claims = jwt.decode(request.cookies.get(COOKIE, ""), get_settings().secret_key, ["HS256"])

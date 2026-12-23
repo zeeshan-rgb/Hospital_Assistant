@@ -23,6 +23,7 @@ from ..models import (
     Prescription,
     User,
 )
+from ..services import fhir
 from ..services.appointments import tz
 from .common import appointment_out, consultation_out, doctor_out, record_out
 
@@ -193,6 +194,16 @@ def export(request: Request, patient: Patient = Depends(security.current_patient
         "consents": consents(patient, db),
     }
     security.audit(db, patient.user, "data.exported", "patient", patient.id, request)
+    db.commit()
+    return data
+
+
+@router.get("/export/fhir")
+def export_fhir(request: Request, patient: Patient = Depends(security.current_patient), db: Session = Depends(get_db)):
+    data = fhir.bundle(
+        patient, db.scalars(select(Appointment).where(Appointment.patient_id == patient.id)).unique(),
+        db.scalars(select(MedicalRecord).where(MedicalRecord.patient_id == patient.id)))
+    security.audit(db, patient.user, "data.exported_fhir", "patient", patient.id, request)
     db.commit()
     return data
 

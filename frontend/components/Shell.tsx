@@ -1,6 +1,6 @@
 "use client";
 import { Lang, LANGUAGES, setLanguage, storedLanguage, useLang, useT } from "@/lib/i18n";
-import { ChevronRight, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
+import { ChevronRight, KeyRound, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -112,6 +112,7 @@ export function Shell({ role, children }: { role: Role; children: ReactNode }) {
               <p className="px-2 py-1 text-sm font-semibold">{user.full_name}</p>
               <p className="truncate px-2 pb-2 text-xs text-muted">{user.email}</p>
               <button className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-subtle lg:hidden" onClick={toggleTheme}><Moon className="size-4" />{t("Switch theme")}</button>
+              <Link className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-subtle" href="/account/password"><KeyRound className="size-4" />{t("Change password")}</Link>
               <button className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2 py-2 text-sm hover:bg-subtle" onClick={signOut}><LogOut className="size-4" />{t("Sign out")}</button>
             </div>
           </details>

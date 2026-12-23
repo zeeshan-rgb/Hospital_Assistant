@@ -34,5 +34,5 @@ Verdicts: **Keep**, **Improve**, **Refactor**, **Replace**, **Remove**. Nothing 
 | Intelligence center: utilization, demand, cancellations, filters, export | 7 |
 | CareFlow simulation engine, scenario comparison, methodology page (done); saved scenarios (not done) | 8 |
 | Patient interface translation, voice handling (done); native-speaker review and device testing (not done) | 9 |
-| Interoperability notes, password reset, retention | 10 |
+| FHIR export, password reset, retention script (done); ABDM, email verification (not done) | 10 |
 | Evaluation datasets, measured metrics, academic report | 11 |

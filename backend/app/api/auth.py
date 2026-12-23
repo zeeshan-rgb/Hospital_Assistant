@@ -70,6 +70,34 @@ def logout(response: Response, user: User = Depends(security.current_user), db: 
     return {"ok": True}
 
 
+def set_password(db: Session, user: User, password: str, action: str, request: Request) -> None:
+    user.password_hash = security.hash_password(password)
+    user.token_version += 1  # signs out every session and spends any reset code
+    security.audit(db, user, action, "user", user.id, request)
+    db.commit()
+
+
+@router.post("/password")
+def change_password(body: schemas.PasswordChange, request: Request, response: Response,
+                    user: User = Depends(security.current_user), db: Session = Depends(get_db)):
+    attempts = security.check_login_limit(request, user.email)  # guessing the current password is limited too
+    if not security.verify_password(body.current_password, user.password_hash):
+        security.record_failed_login(attempts)
+        raise HTTPException(403, "The current password is not correct")
+    set_password(db, user, body.password, "password.changed", request)
+    set_session(response, user)  # this browser stays signed in
+    return {"ok": True}
+
+
+@router.post("/reset", dependencies=[Depends(security.rate_limit("reset", 10, 600))])
+def reset_password(body: schemas.PasswordReset, request: Request, db: Session = Depends(get_db)):
+    user = security.reset_code_user(db, body.code.strip())
+    if not user:
+        raise HTTPException(400, "This reset link has expired or was already used")
+    set_password(db, user, body.password, "password.reset", request)
+    return {"ok": True}
+
+
 @router.get("/me")
 def me(user: User = Depends(security.current_user), db: Session = Depends(get_db)):
     return public(user, db)

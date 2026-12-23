@@ -11,7 +11,15 @@ export default function Users() {
   const [query, setQuery] = useState("");
   const users = usePaged<Row>("/admin/users", query.trim() ? `q=${encodeURIComponent(query.trim())}` : "");
   const [error, setError] = useState("");
-  const { confirm } = useFeedback();
+  const { confirm, attempt } = useFeedback();
+  const [link, setLink] = useState<{ name: string; url: string; minutes: number }>();
+  async function reset(u: Row) {
+    if (!(await confirm({ title: `Create a password reset link for ${u.name}?`, body: "Check who is asking first. Anyone with the link can set this account's password.", action: "Create link" }))) return;
+    await act(async () => {
+      const { code, minutes } = await api<{ code: string; minutes: number }>(`/admin/users/${u.id}/reset-code`, "POST");
+      setLink({ name: u.name, url: `${location.origin}/reset#${code}`, minutes });
+    });
+  }
   useEffect(() => { setQuery(new URLSearchParams(location.search).get("q") ?? ""); }, []);
   async function toggle(u: Row) {
     const verb = u.is_active ? "Deactivate" : "Activate";
@@ -25,6 +33,16 @@ export default function Users() {
   return (
     <Page title="Users" hint="Check a doctor's registration number with the medical council before approving.">
       <ErrorNote message={error} />
+      {link && (
+        <section className="card space-y-2" aria-label="Password reset link">
+          <p className="text-sm">Reset link for <b>{link.name}</b>. It works once, for {link.minutes} minutes, and is not shown again.</p>
+          <input readOnly aria-label="Reset link" className="input" value={link.url} onFocus={(e) => e.target.select()} />
+          <div className="flex gap-2">
+            <button className="btn" onClick={() => attempt(() => navigator.clipboard.writeText(link.url), "Link copied.")}>Copy link</button>
+            <button className="btn-light" onClick={() => setLink(undefined)}>Done</button>
+          </div>
+        </section>
+      )}
       <input type="search" aria-label="Filter users" className="input max-w-sm" placeholder="Filter by name, email or role" value={query} onChange={(e) => setQuery(e.target.value)} />
       <section className="card overflow-x-auto">
         <Load {...users}>{(rows) => rows.length === 0 ? <p className="muted py-4 text-center">No matching users.</p> : (
@@ -36,6 +54,7 @@ export default function Users() {
                 <td><div className="flex gap-2">
                   {u.approved === false && <button className="btn" onClick={() => act(() => api(`/admin/doctors/${u.doctor_id}/approve`, "POST"))}>Approve</button>}
                   {u.role !== "admin" && <button className="btn-light" onClick={() => toggle(u)}>{u.is_active ? "Deactivate" : "Activate"}</button>}
+                  {u.role !== "admin" && u.is_active && <button className="btn-light" onClick={() => reset(u)}>Reset password</button>}
                 </div></td></tr>
             ))}</tbody>
           </table>

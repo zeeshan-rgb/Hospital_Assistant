@@ -24,6 +24,6 @@ Status: **Done** (tested), **Built** (not tested), **Partial**, **Open**.
 | Doctor handover | Partial | written by the patient; not drafted by AI |
 | Consent, export, deletion | Done | consent and export; `api/patient.py` |
 | Notifications | Partial | in-app only; no scheduled appointment reminders |
-| FHIR mapping | Partial | design table only |
+| FHIR mapping | Partial | patient bundle export (`services/fhir.py`), not validator-checked; rest is design |
 | Docker Compose, backup | Built | unverified |
 | Academic documentation package | Open | architecture, ERD, security and tests exist; report chapters, DFD, UML, user manual, slides, viva do not |

@@ -14,6 +14,9 @@ async def protect(request: Request, call_next):
     # Browsers cannot add a custom header cross-site without a CORS preflight, which we never grant.
     if request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get("x-requested-with") != "hospital-app":
         return JSONResponse({"detail": "Missing request header"}, status_code=403)
+    # without a declared length the size limit below could be walked around
+    if "chunked" in request.headers.get("transfer-encoding", "").lower():
+        return JSONResponse({"detail": "Send a Content-Length"}, status_code=411)
     length = request.headers.get("content-length", "0")
     if not length.isdigit() or int(length) > (get_settings().max_upload_mb + 1) * 1024 * 1024:
         return JSONResponse({"detail": "Request is too large"}, status_code=413)
