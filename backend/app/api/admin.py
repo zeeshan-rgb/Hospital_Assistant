@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from .. import schemas, security
 from ..db import get_db
 from ..models import AIMessage, Appointment, AuditLog, Department, Doctor, MedicalRecord, User
-from ..services import analytics
+from ..services import analytics, simulation
 from ..services.appointments import notify, tz
 from .paging import Page
 
@@ -37,6 +37,14 @@ def intelligence(first: date | None = Query(None, alias="from"), last: date | No
         raise HTTPException(422, "Choose a start date on or before the end date, at most a year apart")
     return {**analytics.build(db, first, last, department_id),
             "assistant": analytics.assistant_use(db, first, last)}
+
+
+@router.post("/careflow/simulate",
+             dependencies=[Depends(security.rate_limit("simulate", 30, 60, per_user=True))])
+def careflow(body: schemas.SimulationIn):
+    """Synthetic what-if model. Reads and writes no hospital records."""
+    return {"runs": body.runs, "seed": body.seed,
+            "results": [simulation.simulate(s.model_dump(), body.runs, body.seed) for s in body.scenarios]}
 
 
 @router.get("/users")

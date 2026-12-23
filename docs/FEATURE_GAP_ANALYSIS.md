@@ -32,7 +32,7 @@ Verdicts: **Keep**, **Improve**, **Refactor**, **Replace**, **Remove**. Nothing 
 | Document lab: viewer, source highlighting, review, export | 5 |
 | Concierge: tool registry, confirmations, history search, feedback (done); streaming (not done) | 6 |
 | Intelligence center: utilization, demand, cancellations, filters, export | 7 |
-| CareFlow simulation engine, scenarios, methodology page | 8 |
+| CareFlow simulation engine, scenario comparison, methodology page (done); saved scenarios (not done) | 8 |
 | Interface translation, tested voice | 9 |
 | Interoperability notes, password reset, retention | 10 |
 | Evaluation datasets, measured metrics, academic report | 11 |

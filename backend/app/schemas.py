@@ -138,6 +138,22 @@ class ReviewIn(BaseModel):
         return self
 
 
+class Scenario(BaseModel):
+    doctors: int = Field(ge=1, le=20)
+    session_hours: int = Field(ge=1, le=12)
+    slot_minutes: int = Field(ge=5, le=60)
+    consult_minutes: int = Field(ge=3, le=90)
+    no_show_rate: float = Field(ge=0, le=0.6)
+    walk_ins_per_hour: float = Field(ge=0, le=30)
+    arrival_spread_minutes: float = Field(ge=0, le=30)
+
+
+class SimulationIn(BaseModel):
+    scenarios: list[Scenario] = Field(min_length=1, max_length=2)
+    runs: int = Field(100, ge=10, le=200)
+    seed: int = Field(1, ge=0, le=1_000_000)
+
+
 class DepartmentIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     description: str = Field("", max_length=300)

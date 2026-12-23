@@ -1,4 +1,4 @@
-import { Activity, Bot, Building2, CalendarDays, ClipboardList, History, FileText, LayoutDashboard, ScrollText, ShieldCheck, Stethoscope, Users, type LucideIcon } from "lucide-react";
+import { Activity, Bot, Building2, CalendarDays, ClipboardList, FlaskConical, History, FileText, LayoutDashboard, ScrollText, ShieldCheck, Stethoscope, Users, type LucideIcon } from "lucide-react";
 import type { Role } from "@/lib/types";
 
 export type NavItem = { href: string; label: string; icon: LucideIcon };
@@ -20,6 +20,7 @@ export const NAV: Record<Role, NavItem[]> = {
   ],
   admin: [
     { href: "/admin", label: "Intelligence Center", icon: Activity },
+    { href: "/admin/careflow", label: "CareFlow Lab", icon: FlaskConical },
     { href: "/admin/users", label: "Users", icon: Users },
     { href: "/admin/departments", label: "Departments", icon: Building2 },
     { href: "/admin/audit", label: "Audit log", icon: ScrollText },

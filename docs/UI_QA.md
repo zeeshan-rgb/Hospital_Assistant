@@ -30,7 +30,7 @@ Not covered: open dialogs and menus, dark theme on the workspace, and screen-rea
 | Document Lab split view: page image, highlight, zoom, search, review, CSV/JSON export | Done |
 | Care Concierge: history search, tools with confirmation, sources, feedback, three panels | Done |
 | Intelligence Center: filters, figures, daily, department, peak-hour and doctor charts, CSV export | Done |
-| CareFlow Simulation | Phase 8 |
+| CareFlow Simulation: two scenarios, results with ranges, queue charts, CSV export, method page | Done |
 
 The page bodies inside the portals still have their first-version layout, restyled with the new
 tokens. Keyboard-only walkthrough and testing in other browsers have not been done.

@@ -85,3 +85,11 @@ unverified; with a model configured, other wordings are translated before matchi
 comes from each doctor's current weekly schedule, so it is approximate for past dates and ignores
 holidays. Concierge figures count replies by kind and rating; no message text is returned. Charts are
 plain HTML and CSS (no chart library).
+
+## CareFlow Lab (Phase 8)
+
+`app/services/simulation.py` is a seeded model of one outpatient session: booked patients with no-shows and
+early or late arrival, Poisson walk-ins, one first-come queue, log-normal consultation length. It reads no
+records and is not validated against a real clinic. `POST /api/admin/careflow/simulate` takes one or two
+scenarios and 10 to 200 repeats. Scenarios and runs are not stored (the planned tables were not created);
+the same inputs and seed reproduce a result, and results can be exported as CSV.

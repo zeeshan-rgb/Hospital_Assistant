@@ -101,6 +101,10 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   const report = admin.waitForEvent("download");
   await admin.getByRole("button", { name: "Export CSV" }).click();
   expect((await report).suggestedFilename()).toMatch(/^intelligence-.*\.csv$/);
+  await admin.getByRole("link", { name: "CareFlow Lab" }).click();
+  await admin.getByRole("button", { name: "Run simulation" }).click();
+  await expect(admin.getByRole("rowheader", { name: "Average wait" })).toBeVisible();
+  await expect(admin.getByText("Simulation only.")).toBeVisible();
   await admin.getByRole("link", { name: "Audit log" }).click();
   await expect(admin.getByRole("cell", { name: "login.succeeded" }).first()).toBeVisible();
 
