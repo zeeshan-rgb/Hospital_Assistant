@@ -26,4 +26,4 @@ Status: **Done** (tested), **Built** (not tested), **Partial**, **Open**.
 | Notifications | Partial | in-app only; no scheduled appointment reminders |
 | FHIR mapping | Partial | patient bundle export (`services/fhir.py`), not validator-checked; rest is design |
 | Docker Compose, backup | Built | unverified |
-| Academic documentation package | Open | architecture, ERD, security and tests exist; report chapters, DFD, UML, user manual, slides, viva do not |
+| Academic documentation package | Partial | `docs/report/`: report, DFD, UML, manual, slides (PDF), viva notes; title pages and literature survey are the owner's |

@@ -12,8 +12,15 @@ from ..config import get_settings
 NUMBER = r"[<>]?\s?\d+(?:[.,]\d+)*"
 RANGE = r"(?:\d+(?:[.,]\d+)*\s?(?:-|–|to)\s?\d+(?:[.,]\d+)*|(?:<|>|<=|>=|≤|≥|upto|up to)\s?\d+(?:[.,]\d+)*)"
 UNIT = r"(?:%|[A-Za-zµμ/^*0-9.]*[A-Za-zµμ/%][A-Za-zµμ/^*0-9.²³]*)"
-ROW = re.compile(rf"^(?P<name>[A-Za-z][A-Za-z0-9 ()\-/,.'+]{{1,60}}?)\s*[:\s]\s*(?P<value>{NUMBER}|Positive|Negative|Reactive|Non[- ]Reactive)"
-                 rf"(?:\s+(?P<unit>(?!{RANGE}){UNIT}))?(?:\s+\(?(?P<range>{RANGE})\)?)?\s*$", re.IGNORECASE)
+WORDS = r"Positive|Negative|Reactive|Non[- ]?Reactive"
+FLAG = r"(?:\s+(?:H|L|HH|LL|High|Low|\*)(?=\s))?"  # the laboratory's mark beside a value; never part of it
+# The range is printed either after the unit or before it. A method name may follow the range.
+ROW = re.compile(rf"^(?P<name>[A-Za-z][A-Za-z0-9 ()\-/,.'+]{{1,60}}?)\s*[:\s]\s*(?P<value>{NUMBER}|{WORDS}){FLAG}"
+                 rf"(?:\s+\(?(?P<range_first>{RANGE})\)?\s+(?P<unit_last>{UNIT})"
+                 rf"|(?:\s+(?P<unit>(?!{RANGE}){UNIT}))?(?:\s+\(?(?P<range>{RANGE})\)?)?)"
+                 rf"(?:(?<=[\d)])\s+[A-Za-z][A-Za-z\-]{{2,20}})?\s*$", re.IGNORECASE)
+# A positive/negative result has no unit or range, so the name must look like a test and not like a sentence.
+SENTENCE = re.compile(r"\b(is|was|are|were|be|if|the|your|please|not|test(ed)?)\b", re.IGNORECASE)
 DATE = re.compile(r"(?:report(?:ed)?|collect(?:ed|ion)|sample)\s*(?:date|on)?\s*[:\-]?\s*"
                   r"(\d{1,2}[\-/ ](?:\d{1,2}|[A-Za-z]{3,9})[\-/ ]\d{2,4}|\d{4}-\d{2}-\d{2})", re.IGNORECASE)
 # A row without a printed range is accepted only if its unit is a laboratory unit, so prose is ignored.
@@ -46,11 +53,16 @@ def on_page(page: pymupdf.Page, box: tuple) -> list[float]:
 
 def parse_line(line: str, page: int, ocr: bool) -> dict | None:
     m = ROW.match(line.strip())
-    if not m or NOT_TESTS.match(m["name"]) or not (m["range"] or (m["unit"] and LAB_UNIT.fullmatch(m["unit"]))):
+    if not m or NOT_TESTS.match(m["name"]) or re.search(r"\d\.\d", m["name"]):  # a number in the name: misread row
         return None
-    missing = [k for k in ("unit", "range") if not m[k]]
-    return {"name": m["name"].strip(" :-"), "value": m["value"], "unit": m["unit"] or "",
-            "reference_range": m["range"] or "", "page": page, "source_line": line.strip(),
+    unit, printed = m["unit_last"] or m["unit"] or "", m["range_first"] or m["range"] or ""
+    qualitative = (re.fullmatch(WORDS, m["value"], re.IGNORECASE) and not unit
+                   and len(m["name"].split()) <= 4 and not SENTENCE.search(m["name"]))
+    if not (printed or qualitative or (unit and LAB_UNIT.fullmatch(unit))):
+        return None
+    missing = [key for key, found in (("unit", unit), ("range", printed)) if not found]
+    return {"name": m["name"].strip(" :-"), "value": m["value"], "unit": unit,
+            "reference_range": printed, "page": page, "source_line": line.strip(),
             "confidence": "low" if ocr else ("medium" if missing else "high"), "missing": missing}
 
 

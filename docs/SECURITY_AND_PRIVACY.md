@@ -38,3 +38,4 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
   wrong statement, so a doctor must review and accept responsibility before saving. Unsigned drafts are
   deleted when the patient withdraws a consent.
 - Emergency and restricted-request rules are keyword patterns, not clinician-reviewed; phrasing can slip past.
+  On unseen wording they caught 11 of 16 emergencies ([EVALUATION](report/EVALUATION.md)).

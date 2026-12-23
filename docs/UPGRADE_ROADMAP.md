@@ -15,7 +15,7 @@ Each phase ends with tests run, documents updated and a commit, then a review by
 | 8 | CareFlow Simulation Lab | Done; scenarios are not saved |
 | 9 | Multilingual and voice | Patient portal done; wording and real-microphone use unverified |
 | 10 | Security, interoperability, integration | Done: password reset, retention script, headers, FHIR export. No external system is connected |
-| 11 | Evaluation, deployment, academic report | |
+| 11 | Evaluation, deployment, academic report | Evaluation and documents done; Docker deployment unverified |
 
 The UI addendum asks for patient dashboard, concierge and document lab first: that is phases 3, 5 and 6.
 

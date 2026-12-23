@@ -6,8 +6,8 @@ These are technical tests, not clinical validation.
 
 | Suite | Result |
 | --- | --- |
-| Backend (`pytest`) | 118 passed |
-| Browser tests in Edge (`playwright`): journey, layout, accessibility, interactions | 6 passed (see [UI_QA](UI_QA.md)) |
+| Backend (`pytest`) | 290 passed |
+| Browser tests in Edge (`playwright`): journey, layout, accessibility, languages, accounts | 12 passed (see [UI_QA](UI_QA.md)) |
 | Live Groq, 6 demo questions in English, Hindi and Telugu | 4 answered with a source, 2 declined as intended |
 
 First backend run: 74 passed, 3 failed (US spelling not matched, weaker passage ranked first, prose
@@ -28,10 +28,10 @@ read as a laboratory value). The code was fixed and the suite rerun.
 | Language model adapter (mocked) | 4 |
 
 The questions were written alongside the demo documents, so they show the pipeline works and are
-**not** an accuracy measurement.
+**not** an accuracy measurement. Measured results on separate cases are in [EVALUATION](report/EVALUATION.md).
 
 ## Not yet tested
 
 Translation wording checked by a native reader; prompt-injection resistance against a live model; OCR of scanned
 pages (no Tesseract here); Docker deployment; response times under load; voice input; usability with users.
-Extraction has one synthetic report plus line-level cases; the target of 10 sample documents is open.
+Extraction is tested on 15 synthetic layouts made by this project; no real laboratory's report has been tried.

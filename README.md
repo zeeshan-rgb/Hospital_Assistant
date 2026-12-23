@@ -67,6 +67,24 @@ With both servers running (uses the installed Microsoft Edge):
 npm --prefix frontend run test:e2e
 ```
 
+## Project report and evaluation
+
+`docs/report/` holds the [report](docs/report/PROJECT_REPORT.md), [evaluation](docs/report/EVALUATION.md),
+[user manual](docs/report/USER_MANUAL.md), [viva notes](docs/report/VIVA_NOTES.md) and slides. To rebuild
+them (the Word files need `pip install python-docx`):
+
+```powershell
+node docs/report/diagrams.mjs
+```
+
+```powershell
+python docs/report/build_docx.py
+```
+
+```powershell
+node docs/report/slides.mjs
+```
+
 ## Old data
 
 From `backend`, count what is older than the given ages; add `--apply` to delete it:

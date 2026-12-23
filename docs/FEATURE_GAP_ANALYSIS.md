@@ -35,4 +35,4 @@ Verdicts: **Keep**, **Improve**, **Refactor**, **Replace**, **Remove**. Nothing 
 | CareFlow simulation engine, scenario comparison, methodology page (done); saved scenarios (not done) | 8 |
 | Patient interface translation, voice handling (done); native-speaker review and device testing (not done) | 9 |
 | FHIR export, password reset, retention script (done); ABDM, email verification (not done) | 10 |
-| Evaluation datasets, measured metrics, academic report | 11 |
+| Evaluation sets, measured results, report, manual, slides (done); literature survey, institution format (owner) | 11 |
