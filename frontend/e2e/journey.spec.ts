@@ -96,7 +96,11 @@ test("patient, doctor and admin journey", async ({ browser }) => {
 
   const admin = await (await browser.newContext()).newPage();
   await signIn(admin, "admin@demo.example.com");
-  await expect(admin.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await expect(admin.getByRole("heading", { name: "Intelligence Center" })).toBeVisible();
+  await expect(admin.getByRole("heading", { name: "Doctor utilization" })).toBeVisible();
+  const report = admin.waitForEvent("download");
+  await admin.getByRole("button", { name: "Export CSV" }).click();
+  expect((await report).suggestedFilename()).toMatch(/^intelligence-.*\.csv$/);
   await admin.getByRole("link", { name: "Audit log" }).click();
   await expect(admin.getByRole("cell", { name: "login.succeeded" }).first()).toBeVisible();
 

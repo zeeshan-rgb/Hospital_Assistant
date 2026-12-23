@@ -53,7 +53,7 @@ for (const [role, { email, pages }] of Object.entries(ROLES)) {
 test("command palette, theme, sidebar and confirm dialog work", async ({ page }) => {
   await signIn(page, "admin@demo.example.com");
   await page.goto("/admin");
-  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Intelligence Center" })).toBeVisible();
   await page.keyboard.press("Control+k");
   await page.getByRole("combobox", { name: "Search" }).fill("asha");
   await page.getByRole("option", { name: /Asha Rao/ }).click();

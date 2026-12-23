@@ -29,7 +29,7 @@ Not covered: open dialogs and menus, dark theme on the workspace, and screen-rea
 | Doctor Copilot: queue, patient search, pre-visit summary, consultation drafts, report view | Done |
 | Document Lab split view: page image, highlight, zoom, search, review, CSV/JSON export | Done |
 | Care Concierge: history search, tools with confirmation, sources, feedback, three panels | Done |
-| Intelligence Center charts | Phase 7 |
+| Intelligence Center: filters, figures, daily, department, peak-hour and doctor charts, CSV export | Done |
 | CareFlow Simulation | Phase 8 |
 
 The page bodies inside the portals still have their first-version layout, restyled with the new

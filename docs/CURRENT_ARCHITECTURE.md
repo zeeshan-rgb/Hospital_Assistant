@@ -77,3 +77,11 @@ results are never sent to a model. Booking and cancelling are proposals: the con
 ordinary appointment endpoints. Tool use is audited. Replies are not streamed, because a generated
 answer is shown only after its citations are checked. Hindi and Telugu tool patterns are few and
 unverified; with a model configured, other wordings are translated before matching.
+
+## Intelligence Center (Phase 7)
+
+`GET /api/admin/analytics` computes every figure from stored rows (`app/services/analytics.py`), for up to
+366 days. Utilization is booked minutes out of offered minutes, excluding cancellations. Offered time
+comes from each doctor's current weekly schedule, so it is approximate for past dates and ignores
+holidays. Concierge figures count replies by kind and rating; no message text is returned. Charts are
+plain HTML and CSS (no chart library).

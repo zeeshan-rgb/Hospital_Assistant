@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from datetime import date, datetime, timedelta
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -6,7 +8,8 @@ from sqlalchemy.orm import Session
 from .. import schemas, security
 from ..db import get_db
 from ..models import AIMessage, Appointment, AuditLog, Department, Doctor, MedicalRecord, User
-from ..services.appointments import notify
+from ..services import analytics
+from ..services.appointments import notify, tz
 from .paging import Page
 
 admin_only = security.require_role("admin")
@@ -23,6 +26,17 @@ def stats(db: Session = Depends(get_db)):
             "pending_doctors": count(Doctor, ~Doctor.is_approved), "records": count(MedicalRecord),
             "ai_questions": count(AIMessage, AIMessage.role == "user"),
             "appointments": {s: by_status.get(s, 0) for s in ("booked", "completed", "cancelled")}}
+
+
+@router.get("/analytics")
+def intelligence(first: date | None = Query(None, alias="from"), last: date | None = Query(None, alias="to"),
+                 department_id: int | None = None, db: Session = Depends(get_db)):
+    today = datetime.now(tz()).date()
+    first, last = first or today - timedelta(days=30), last or today + timedelta(days=14)
+    if not 0 <= (last - first).days <= 366 or not 2000 <= first.year <= 2100:
+        raise HTTPException(422, "Choose a start date on or before the end date, at most a year apart")
+    return {**analytics.build(db, first, last, department_id),
+            "assistant": analytics.assistant_use(db, first, last)}
 
 
 @router.get("/users")
