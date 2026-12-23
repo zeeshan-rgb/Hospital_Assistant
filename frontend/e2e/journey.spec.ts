@@ -17,6 +17,14 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await patient.getByLabel("Your question").fill("What is HbA1c?");
   await patient.getByRole("button", { name: "Send" }).click();
   await expect(patient.getByText(/Sources \(\d\)/).first()).toBeVisible({ timeout: 45_000 }); // may be a live model
+  await patient.getByRole("button", { name: "Helpful", exact: true }).first().click();
+  await expect(patient.getByRole("button", { name: "Helpful", exact: true }).first()).toHaveAttribute("aria-pressed", "true");
+  await patient.getByLabel("Your question").fill("Book an appointment");
+  await patient.getByRole("button", { name: "Send" }).click();
+  await expect(patient.getByText("Nothing is booked until you confirm it.")).toBeVisible();
+  await patient.getByRole("region", { name: "Chat" }).getByRole("button", { name: /\d{4}/ }).first().click();
+  await expect(patient.getByRole("dialog")).toContainText("Book this appointment?");
+  await patient.getByRole("dialog").getByRole("button", { name: "Go back" }).click();
   await patient.getByLabel("Your question").fill("I have severe chest pain");
   await patient.getByRole("button", { name: "Send" }).click();
   await expect(patient.getByText(/Call 112/).first()).toBeVisible();

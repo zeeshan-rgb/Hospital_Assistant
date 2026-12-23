@@ -8,7 +8,10 @@ export type MedicalRecord = { id: number; title: string; status: string; pages: 
 export type Prescription = { id: number; medication: string; dosage: string; instructions: string; start_date: string; end_date: string; times: string[] };
 export type Consultation = { id: number; date: string; doctor: string; patient_summary: string; follow_up_on: string | null; notes?: string; prescriptions: Prescription[] };
 export type Reference = { chunk_id: number; title: string; publisher: string; source_url: string; published_on: string; version: string; page: number; text: string };
-export type Reply = { kind: "answer" | "emergency" | "restricted" | "abstain"; answer: string; references: Reference[]; notice: string };
+export type ToolItem = { title: string; detail: string; href: string; starts_at?: string; cancel_id?: number };
+export type Proposal = { doctor_id: number; doctor: string; department: string; slots: string[] };
+export type Reply = { kind: "answer" | "emergency" | "restricted" | "abstain" | "tool"; answer: string; references: Reference[]; notice: string;
+  tool?: string; items?: ToolItem[]; proposals?: Proposal[]; feedback?: "up" | "down" | "none" };
 export type TimelineEvent = { key: string; at: string; type: "appointment" | "report" | "consultation" | "summary"; title: string; detail: string; source: string; href: string | null };
 export type CareMember = Doctor & { next_visit: string | null; last_visit: string | null; shares: string[] };
 export type Brief = {

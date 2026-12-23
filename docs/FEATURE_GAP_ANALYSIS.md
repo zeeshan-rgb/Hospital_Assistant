@@ -30,7 +30,7 @@ Verdicts: **Keep**, **Improve**, **Refactor**, **Replace**, **Remove**. Nothing 
 | Patient hub: timeline filters, care team, symptom screen | 3 |
 | Doctor copilot: queue, pre-visit summary, note drafts, approval | 4 |
 | Document lab: viewer, source highlighting, review, export | 5 |
-| Concierge: tool registry, confirmations, streaming, history search, feedback | 6 |
+| Concierge: tool registry, confirmations, history search, feedback (done); streaming (not done) | 6 |
 | Intelligence center: utilization, demand, cancellations, filters, export | 7 |
 | CareFlow simulation engine, scenarios, methodology page | 8 |
 | Interface translation, tested voice | 9 |

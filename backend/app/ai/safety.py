@@ -14,7 +14,7 @@ DRUG = (r"(tablet|medicine|medication|drug|pill|syrup|antibiotic|injection|paink
         r"|insulin)s?")
 
 RESTRICTED_PATTERNS = [
-    r"\b(do|did) i have\b", r"\bdiagnos", r"what (disease|condition|illness) (do|is)",
+    r"\b(do|did) i have\b(?!\s+(any |an |a |some )?(upcoming |other )?(appointments?|visits?|reports?)\b)", r"\bdiagnos", r"what (disease|condition|illness) (do|is)",
     r"prescri(be|ption for me)", r"\b(what|which) (medicine|medication|drug|tablet|antibiotic)s? (should|can|do)",
     r"\b(dose|dosage)\b|how (much|many).{0,40}(should|can) i take", r"should i (stop|start|change|increase|reduce).{0,30}(medicine|medication|tablet|insulin|dose)",
     rf"\b(which|what)\b.{{0,40}}\b{DRUG}\b.{{0,40}}\b(take|give|should|can|need)\b",
@@ -44,6 +44,11 @@ MESSAGES = {
         "en": "I couldn't find reliable information about this in the approved documents, so I won't guess. Please ask a doctor or pharmacist.",
         "hi": "स्वीकृत दस्तावेज़ों में इसकी विश्वसनीय जानकारी नहीं मिली, इसलिए मैं अनुमान नहीं लगाऊँगा। कृपया डॉक्टर या फार्मासिस्ट से पूछें।",
         "te": "ఆమోదించిన పత్రాలలో దీని గురించి నమ్మదగిన సమాచారం దొరకలేదు, కాబట్టి నేను ఊహించి చెప్పను. దయచేసి వైద్యుడిని లేదా ఫార్మసిస్ట్‌ను అడగండి.",
+    },
+    "records": {
+        "en": "From your own records. Nothing changes until you confirm.",
+        "hi": "आपके अपने रिकॉर्ड से। आपकी पुष्टि के बिना कुछ नहीं बदलता।",
+        "te": "మీ స్వంత రికార్డుల నుండి. మీరు నిర్ధారించే వరకు ఏదీ మారదు.",
     },
     "notice": {
         "en": "Educational information only, not medical advice.",

@@ -116,6 +116,10 @@ class ChatIn(BaseModel):
     language: Language = "en"
 
 
+class FeedbackIn(BaseModel):
+    rating: Literal["up", "down", "none"]
+
+
 class SymptomIn(BaseModel):
     description: str = Field(min_length=3, max_length=1000)
     duration_days: int = Field(ge=0, le=3650)

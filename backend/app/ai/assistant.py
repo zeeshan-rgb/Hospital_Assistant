@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 from sqlalchemy.orm import Session
 
 from . import safety
@@ -18,7 +20,8 @@ def _extractive(passages: list[Passage], language: str) -> dict:
     return _reply("answer", language, f"{lead}\n\n{best.text}", [best.reference()], mode="extractive")
 
 
-def answer(db: Session, llm: LLM | None, question: str, language: str, history: list[str]) -> dict:
+def answer(db: Session, llm: LLM | None, question: str, language: str, history: list[str],
+           act: Callable[[str], dict | None] | None = None) -> dict:
     # Order matters: emergencies and restricted requests never reach retrieval or a model.
     if safety.is_emergency(question):
         return _reply("emergency", language)
@@ -35,6 +38,9 @@ def answer(db: Session, llm: LLM | None, question: str, language: str, history: 
             return _reply("emergency", language)
         if safety.is_restricted(query):
             return _reply("restricted", language)
+
+    if act and (done := act(query)):  # the patient's own data; never sent to a model
+        return _reply("tool", language, done.pop("text"), notice=safety.MESSAGES["records"][language], **done)
 
     passages = retrieve(db, query)
     if not passages and history:  # a follow-up such as "and how is it measured?"

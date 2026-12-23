@@ -10,7 +10,7 @@ Each phase ends with tests run, documents updated and a commit, then a review by
 | 3 | Patient Intelligence Hub | Done |
 | 4 | Doctor Copilot | Done |
 | 5 | Medical Document Lab | Done; OCR still unverified |
-| 6 | AI Care Concierge and controlled tools | |
+| 6 | AI Care Concierge and controlled tools | Done, without token streaming |
 | 7 | Hospital Intelligence Center | |
 | 8 | CareFlow Simulation Lab | |
 | 9 | Multilingual and voice | |

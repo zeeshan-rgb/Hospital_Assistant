@@ -67,3 +67,13 @@ Overlapping appointments for a doctor or a patient are rejected by two exclusion
 | medical_records | DiagnosticReport |
 | extracted tests | Observation |
 | prescriptions | MedicationRequest |
+
+## Concierge tools (Phase 6)
+
+`app/ai/tools.py` holds five tools: medicines, reports, appointments (with cancel) and booking.
+Order for every message: emergency rule, restricted-request rule, tool patterns, then retrieval.
+Fixed patterns choose the tool, not the model; tools read only the signed-in patient's rows and their
+results are never sent to a model. Booking and cancelling are proposals: the confirm dialog calls the
+ordinary appointment endpoints. Tool use is audited. Replies are not streamed, because a generated
+answer is shown only after its citations are checked. Hindi and Telugu tool patterns are few and
+unverified; with a model configured, other wordings are translated before matching.
