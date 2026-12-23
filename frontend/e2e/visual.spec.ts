@@ -22,10 +22,15 @@ for (const [role, { email, pages }] of Object.entries(ROLES)) {
     test.setTimeout(240_000);
     if (email) await signIn(page, email);
     const problems: string[] = [];
+    const all = [...pages];
+    if (role === "patient") {  // the lab needs a report id
+      const reports = (await (await page.request.get("/api/records")).json()) as { id: number }[];
+      if (reports[0]) all.push(`/patient/records/${reports[0].id}`);
+    }
     for (const theme of ["light", "dark"]) {
       await page.goto("/login");
       await page.evaluate((t) => localStorage.setItem("mn-theme", t), theme);
-      for (const url of pages) {
+      for (const url of all) {
         if (!email || url !== "/login") await page.goto(url);
         await page.waitForLoadState("networkidle");
         const name = `${url.replace(/^\//, "").replace(/\//g, "-") || "landing"}-${theme}`;

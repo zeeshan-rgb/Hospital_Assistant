@@ -44,7 +44,8 @@ def build(db: Session, appt: Appointment) -> dict:
                       for c in consultations for p in c.prescriptions if p.end_date >= today],
         "reports": [{"id": r.id, "title": r.title, "uploaded": day(r.uploaded_at),
                      "report_date": r.extracted.get("report_date", ""),
-                     "tests": [{k: t[k] for k in ("name", "value", "unit", "reference_range", "confidence")}
+                     "tests": [{**{k: t[k] for k in ("name", "value", "unit", "reference_range", "confidence")},
+                                "review": t.get("review")}
                                for t in r.extracted.get("tests", [])[:30]]} for r in records],
         "not_shared": [label for shared, label in ((records_shared, "medical reports"),
                                                    (handover_shared, "patient-written summaries")) if not shared],
@@ -65,7 +66,9 @@ def _values(brief: dict) -> str:
         lines.append(f"{r['title']} ({r['report_date'] or r['uploaded']}), values as printed:")
         lines += [f"  {t['name']}: {t['value']} {t['unit']}".rstrip()
                   + (f" [range {t['reference_range']}]" if t["reference_range"] else "")
-                  + (" (check against original)" if t["confidence"] == "low" else "") for t in r["tests"]]
+                  + (" (check against original)" if t["confidence"] == "low" else "")
+                  + (f" (patient says the report reads {t['review']['value']})"
+                     if (t.get("review") or {}).get("status") == "corrected" else "") for t in r["tests"]]
     return "\n".join(lines)
 
 

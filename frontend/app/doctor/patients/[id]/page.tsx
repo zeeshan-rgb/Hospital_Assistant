@@ -3,13 +3,26 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Brief } from "@/components/doctor/Brief";
 import { Consultation } from "@/components/doctor/Consultation";
-import { ResultsTable } from "@/components/ResultsTable";
+import { DocumentLab } from "@/components/lab/DocumentLab";
 import { Badge, Empty, Load, Page } from "@/components/ui";
 import { useApi, when } from "@/lib/api";
 import type { Appointment, Consultation as Past, MedicalRecord, Workspace } from "@/lib/types";
 
 type History = { name: string; date_of_birth: string | null; gender: string | null; appointments: Appointment[]; consultations: Past[]; records_shared: boolean; records: MedicalRecord[] };
 const TABS = ["Pre-visit summary", "Consultation", "Reports", "History"] as const;
+
+function Reports({ records }: { records: MedicalRecord[] }) {
+  const [id, setId] = useState(records[0].id);
+  const record = records.find((r) => r.id === id) ?? records[0];
+  return (
+    <div className="space-y-3">
+      <select aria-label="Report" className="input sm:!w-96" value={record.id} onChange={(e) => setId(Number(e.target.value))}>
+        {records.map((r) => <option key={r.id} value={r.id}>{r.title} · uploaded {when(r.uploaded_at)}</option>)}
+      </select>
+      <DocumentLab key={record.id} record={record} canReview={false} />
+    </div>
+  );
+}
 
 export default function PatientWorkspace() {
   const { id } = useParams<{ id: string }>();
@@ -43,16 +56,7 @@ export default function PatientWorkspace() {
           {tab === "Reports" && (
             !h.records_shared ? <section className="card"><Empty>The patient has not shared reports with you.</Empty></section>
               : h.records.length === 0 ? <section className="card"><Empty>No reports.</Empty></section>
-              : <div className="space-y-4">{h.records.map((r) => (
-                <section key={r.id} className="card grid gap-4 xl:grid-cols-2">
-                  <div className="space-y-2">
-                    <h2>{r.title}</h2>
-                    <iframe title={`Original: ${r.title}`} src={`/api/records/${r.id}/file`} className="h-96 w-full rounded-xl border border-line" />
-                    <a className="link text-sm" href={`/api/records/${r.id}/file`} target="_blank" rel="noreferrer">Open in a new tab</a>
-                  </div>
-                  <div className="min-w-0"><ResultsTable record={r} /></div>
-                </section>
-              ))}</div>
+              : <Reports records={h.records} />
           )}
           {tab === "History" && (
             <section className="card space-y-4">

@@ -37,7 +37,7 @@ export function Brief({ brief }: { brief: BriefData }) {
         <Section key={r.id} title={r.title} source={`uploaded ${r.uploaded}${r.report_date ? `, report dated ${r.report_date}` : ""}`}>
           <div className="overflow-x-auto"><table>
             <thead><tr><th>Test</th><th>Result</th><th>Printed range</th><th>Extraction</th></tr></thead>
-            <tbody>{r.tests.map((t, i) => <tr key={i}><td>{t.name}</td><td>{t.value} {t.unit}</td><td>{t.reference_range || "not found"}</td><td><Badge value={t.confidence} /></td></tr>)}</tbody>
+            <tbody>{r.tests.map((t, i) => <tr key={i}><td>{t.name}</td><td>{t.value} {t.unit}{t.review?.status === "corrected" && <span className="block text-warning-ink">Patient says the report reads {t.review.value}</span>}</td><td>{t.reference_range || "not found"}</td><td><Badge value={t.confidence} /></td></tr>)}</tbody>
           </table></div>
           <a className="link mt-2 inline-block text-sm" href={`/api/records/${r.id}/file`} target="_blank" rel="noreferrer">Check against the original</a>
         </Section>

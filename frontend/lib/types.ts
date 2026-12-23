@@ -3,7 +3,7 @@ export type User = { id: number; email: string; full_name: string; role: Role; a
 export type Doctor = { id: number; name: string; specialization: string; bio: string; department_id: number | null; department: string | null };
 export type Department = { id: number; name: string; description: string };
 export type Appointment = { id: number; starts_at: string; ends_at: string; status: string; reason: string; doctor_id: number; doctor: string; patient_id: number; patient: string };
-export type Test = { name: string; value: string; unit: string; reference_range: string; confidence: string; page: number; missing: string[] };
+export type Test = { name: string; value: string; unit: string; reference_range: string; confidence: string; page: number; missing: string[]; source_line: string; box?: number[]; review?: { status: "confirmed" | "corrected"; value: string } };
 export type MedicalRecord = { id: number; title: string; status: string; pages: number; uploaded_at: string; extracted: { report_date: string; tests: Test[]; warnings: string[] } };
 export type Prescription = { id: number; medication: string; dosage: string; instructions: string; start_date: string; end_date: string; times: string[] };
 export type Consultation = { id: number; date: string; doctor: string; patient_summary: string; follow_up_on: string | null; notes?: string; prescriptions: Prescription[] };
@@ -16,7 +16,7 @@ export type Brief = {
   summaries: { text: string; date: string }[];
   consultations: { date: string; notes: string; follow_up_on: string | null }[];
   medicines: { medication: string; dosage: string; until: string }[];
-  reports: { id: number; title: string; uploaded: string; report_date: string; tests: { name: string; value: string; unit: string; reference_range: string; confidence: string }[] }[];
+  reports: { id: number; title: string; uploaded: string; report_date: string; tests: { name: string; value: string; unit: string; reference_range: string; confidence: string; review?: { status: string; value: string } | null }[] }[];
   not_shared: string[];
 };
 export type Draft = { notes: string; patient_summary: string; origin: "template" | "ai" | "doctor"; status: "draft" | "approved"; updated_at: string; warning?: string };

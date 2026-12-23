@@ -123,6 +123,17 @@ class SymptomIn(BaseModel):
     language: Language = "en"
 
 
+class ReviewIn(BaseModel):
+    status: Literal["confirmed", "corrected", "clear"]
+    value: str = Field("", max_length=40)
+
+    @model_validator(mode="after")
+    def has_value(self):
+        if self.status == "corrected" and not self.value.strip():
+            raise ValueError("Enter the value printed on the report")
+        return self
+
+
 class DepartmentIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     description: str = Field("", max_length=300)

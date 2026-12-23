@@ -24,7 +24,17 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await patient.getByRole("link", { name: "Document Lab" }).click();
   await patient.getByLabel("PDF report").setInputFiles(path.resolve(__dirname, "../../data/synthetic_seed_data/sample_lab_report.pdf"));
   await patient.getByRole("button", { name: "Upload" }).click();
-  await expect(patient.getByRole("cell", { name: "Haemoglobin" })).toBeVisible();
+  const value = patient.getByRole("button", { name: /^Haemoglobin/ });
+  await value.click();
+  await expect(patient.getByTestId("highlight")).toBeVisible();
+  await patient.getByRole("button", { name: "Matches the original" }).click();
+  await expect(patient.getByText("Checked against the original")).toBeVisible();
+  await patient.getByLabel("Search in document").fill("Creatinine");
+  await patient.getByRole("button", { name: "Find" }).click();
+  await expect(patient.getByText("Match 1 of 1")).toBeVisible();
+  const saved = patient.waitForEvent("download");
+  await patient.getByRole("button", { name: "CSV" }).click();
+  expect((await saved).suggestedFilename()).toBe("sample_lab_report-values.csv");
   await patient.getByRole("button", { name: "Explain the terms" }).click();
   await expect(patient.getByText(/carries oxygen/)).toBeVisible();
 
@@ -62,6 +72,10 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await doctor.getByRole("link", { name: "Open" }).first().click();
   await expect(doctor.getByRole("heading", { name: "Demo Patient" })).toBeVisible();
   await expect(doctor.getByRole("cell", { name: "Haemoglobin" }).first()).toBeVisible();
+  await doctor.getByRole("tab", { name: "Reports" }).click();
+  await expect(doctor.getByAltText("Page 1 of the original report")).toBeVisible();
+  await expect(doctor.getByRole("button", { name: "Read again" })).toHaveCount(0);
+  await doctor.getByRole("tab", { name: "Pre-visit summary" }).click();
   await expect(doctor.getByText("Compiled from records, not AI-written.")).toBeVisible();
   await doctor.getByRole("tab", { name: "Consultation" }).click();
   await doctor.getByRole("button", { name: "Start from records" }).click();

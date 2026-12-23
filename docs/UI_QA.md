@@ -27,7 +27,7 @@ Not covered: open dialogs and menus, dark theme on the workspace, and screen-rea
 | Reduced motion, focus rings, skip link | Done, checked by code review only |
 | Patient hub: home, care team, timeline with filters and search, visit preparation | Done |
 | Doctor Copilot: queue, patient search, pre-visit summary, consultation drafts, report view | Done |
-| Document Lab split view | Phase 5 |
+| Document Lab split view: page image, highlight, zoom, search, review, CSV/JSON export | Done |
 | Care Concierge workspace | Phase 6 |
 | Intelligence Center charts | Phase 7 |
 | CareFlow Simulation | Phase 8 |

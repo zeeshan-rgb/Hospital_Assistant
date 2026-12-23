@@ -9,7 +9,7 @@ Each phase ends with tests run, documents updated and a commit, then a review by
 | 2 | Backend foundation: fixes, pagination, extraction positions, linting | Done |
 | 3 | Patient Intelligence Hub | Done |
 | 4 | Doctor Copilot | Done |
-| 5 | Medical Document Lab | |
+| 5 | Medical Document Lab | Done; OCR still unverified |
 | 6 | AI Care Concierge and controlled tools | |
 | 7 | Hospital Intelligence Center | |
 | 8 | CareFlow Simulation Lab | |

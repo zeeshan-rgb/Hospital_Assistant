@@ -53,3 +53,10 @@ assertion), Ruff and ESLint clean.
 
 Finding 11 fixed: symptom guidance has a screen (Visit preparation). Timeline entries now name their
 source, and `/care-team` lists the patient's doctors with what each may read.
+
+## Phase 5 update
+
+Findings 8 and 9 fixed: pages are rendered by the server and each value is highlighted on the original.
+The owner can mark a value as matching or record what the page really says; the extracted text is kept.
+Still open: OCR is not verified (no Tesseract here), and extraction is tested against one synthetic
+report plus line-level cases, not the planned ten documents (Phase 11).
