@@ -88,11 +88,22 @@ class ConsultationIn(BaseModel):
     notes: str = Field(min_length=1, max_length=5000)
     patient_summary: str = Field("", max_length=2000)
     prescriptions: list[PrescriptionIn] = Field(default_factory=list, max_length=20)
+    follow_up_on: date | None = None
+    reviewed: bool = False  # required when the note started as an AI draft
+
+
+class DraftRequest(BaseModel):
+    use_ai: bool = False
+
+
+class DraftIn(BaseModel):
+    notes: str = Field(min_length=1, max_length=5000)
+    patient_summary: str = Field("", max_length=2000)
 
 
 class ConsentIn(BaseModel):
     doctor_id: int
-    purpose: Literal["records", "handover"]
+    purpose: Literal["records", "handover", "ai"]
 
 
 class HandoverIn(BaseModel):

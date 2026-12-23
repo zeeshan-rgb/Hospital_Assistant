@@ -32,8 +32,10 @@ export default function ProfilePage() {
 
   function share(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const doctor_id = Number(new FormData(e.currentTarget).get("doctor_id"));
-    void act(() => api("/consents", "POST", { doctor_id, purpose: "records" }), "Access granted.");
+    const f = new FormData(e.currentTarget);
+    const doctor_id = Number(f.get("doctor_id"));
+    const purpose = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ?? "records";
+    void act(() => api("/consents", "POST", { doctor_id, purpose }), purpose === "ai" ? "AI assistance allowed." : "Access granted.");
   }
 
   async function exportData() {
@@ -71,11 +73,12 @@ export default function ProfilePage() {
       <section className="card space-y-3">
         <h2>Who can see your information</h2>
         <p className="muted">A doctor needs an appointment with you and your permission to read your reports.</p>
-        <form onSubmit={share} className="flex flex-wrap gap-2">{doctorSelect}<button className="btn">Allow access to reports</button></form>
+        <form onSubmit={share} className="flex flex-wrap gap-2">{doctorSelect}<button className="btn" name="purpose" value="records">Allow access to reports</button><button className="btn-light" name="purpose" value="ai">Allow AI-assisted summaries</button></form>
+        <p className="muted">AI-assisted summaries let this doctor send your visit reason, the summaries you wrote, their own notes and shared report values to an external AI provider to draft a note. Your name, email and phone number are removed first, but free text may still identify you.</p>
         <Load {...consents}>{(items) => items.length === 0 ? <Empty>You have not shared anything.</Empty> : (
           <ul className="divide-y divide-line text-sm">{items.map((c) => (
             <li key={c.id} className="flex items-center justify-between py-2">
-              <span>{c.doctor} · {c.purpose === "records" ? "medical reports" : "handover summaries"}<span className="muted block">Granted {when(c.granted_at)}{c.revoked_at && ` · withdrawn ${when(c.revoked_at)}`}</span></span>
+              <span>{c.doctor} · {{ records: "medical reports", handover: "visit summaries", ai: "AI-assisted summaries" }[c.purpose]}<span className="muted block">Granted {when(c.granted_at)}{c.revoked_at && ` · withdrawn ${when(c.revoked_at)}`}</span></span>
               {!c.revoked_at && <button className="btn-light" onClick={() => act(() => api(`/consents/${c.id}/revoke`, "POST"), "Access withdrawn.")}>Withdraw</button>}
             </li>
           ))}</ul>

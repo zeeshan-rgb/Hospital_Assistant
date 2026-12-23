@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Queue } from "@/components/doctor/Queue";
 import { Pager } from "@/components/Pager";
 import { useFeedback } from "@/components/feedback";
 import { Badge, Empty, Load, Page } from "@/components/ui";
@@ -16,14 +17,16 @@ export default function DoctorHome() {
   }
   return (
     <Page title="Appointments">
+      <Queue />
       <section className="card">
+        <h2 className="mb-2">All appointments</h2>
         <Load {...appointments}>{(items) => items.length === 0 ? <Empty>No appointments yet.</Empty> : (
           <div className="overflow-x-auto"><table className="stack">
             <thead><tr><th>When</th><th>Patient</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody>{items.map((a) => (
               <tr key={a.id}><td>{when(a.starts_at)}</td><td>{a.patient}</td><td>{a.reason}</td><td><Badge value={a.status} /></td>
                 <td><div className="flex gap-2">
-                  <Link className="btn-light" href={`/doctor/patients/${a.patient_id}`}>Open</Link>
+                  <Link className="btn-light" href={`/doctor/patients/${a.patient_id}?visit=${a.id}`}>Open</Link>
                   {a.status === "booked" && new Date(a.starts_at) > new Date() && <button className="btn-light" onClick={() => cancel(a.id)}>Cancel</button>}
                 </div></td></tr>
             ))}</tbody>

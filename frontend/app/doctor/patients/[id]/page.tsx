@@ -1,73 +1,73 @@
 "use client";
 import { useParams } from "next/navigation";
-import { FormEvent, useState } from "react";
+import { useEffect, useState } from "react";
+import { Brief } from "@/components/doctor/Brief";
+import { Consultation } from "@/components/doctor/Consultation";
 import { ResultsTable } from "@/components/ResultsTable";
-import { Badge, Empty, ErrorNote, Load, Note, Page } from "@/components/ui";
-import { api, today, useApi, when } from "@/lib/api";
-import type { Appointment, Consultation, MedicalRecord } from "@/lib/types";
+import { Badge, Empty, Load, Page } from "@/components/ui";
+import { useApi, when } from "@/lib/api";
+import type { Appointment, Consultation as Past, MedicalRecord, Workspace } from "@/lib/types";
 
-type History = { name: string; date_of_birth: string | null; gender: string | null; appointments: Appointment[]; consultations: Consultation[]; records_shared: boolean; records: MedicalRecord[]; handovers: { id: number; summary: string; created_at: string }[] };
+type History = { name: string; date_of_birth: string | null; gender: string | null; appointments: Appointment[]; consultations: Past[]; records_shared: boolean; records: MedicalRecord[] };
+const TABS = ["Pre-visit summary", "Consultation", "Reports", "History"] as const;
 
-export default function PatientHistory() {
+export default function PatientWorkspace() {
   const { id } = useParams<{ id: string }>();
   const history = useApi<History>(`/doctor/patients/${id}`);
-  const [error, setError] = useState("");
-  const [done, setDone] = useState("");
-
-  async function consult(e: FormEvent<HTMLFormElement>, appointment: number) {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    const prescriptions = f.medication ? [{
-      medication: f.medication, dosage: f.dosage, instructions: f.instructions, start_date: f.start_date,
-      end_date: f.end_date, times: f.times.split(",").map((t) => t.trim()).filter(Boolean),
-    }] : [];
-    setError("");
-    try {
-      await api(`/doctor/appointments/${appointment}/consultation`, "POST", { notes: f.notes, patient_summary: f.patient_summary, prescriptions });
-      setDone("Consultation saved."); await history.reload();
-    } catch (err) { setError((err as Error).message); }
-  }
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Pre-visit summary");
+  const [chosen, setChosen] = useState<number>();
+  // Default to the open visit now or next, then the latest unfinished one, then the latest of any.
+  const visits = history.data?.appointments.filter((a) => a.status !== "cancelled") ?? [];  // newest first
+  const open = visits.filter((a) => a.status === "booked");
+  const fallback = [...open].reverse().find((a) => new Date(a.ends_at) > new Date()) ?? open[0] ?? visits[0];
+  const visit = visits.some((a) => a.id === chosen) ? chosen : fallback?.id;  // a cancelled visit has no workspace
+  const space = useApi<Workspace>(visit ? `/doctor/appointments/${visit}/workspace` : null);
+  useEffect(() => { const q = Number(new URLSearchParams(location.search).get("visit")); if (q) setChosen(q); }, []);
 
   return (
-    <Load {...history}>{(h) => {
-      const open = h.appointments.filter((a) => a.status === "booked");
-      return (
-        <Page title={h.name} hint={[h.gender, h.date_of_birth && `born ${h.date_of_birth}`].filter(Boolean).join(" · ")}>
-          <ErrorNote message={error} />{done && <Note>{done}</Note>}
-          {h.handovers.length > 0 && <section className="card"><h2 className="mb-2">Shared by the patient</h2>{h.handovers.map((x) => <p key={x.id} className="whitespace-pre-wrap text-sm">{x.summary}<span className="muted block">{when(x.created_at)}</span></p>)}</section>}
-          {open.map((a) => (
-            <form key={a.id} onSubmit={(e) => consult(e, a.id)} className="card space-y-3">
-              <h2>Consultation · {when(a.starts_at)}</h2>
-              <p className="muted">Reason: {a.reason || "not given"}</p>
-              <textarea name="notes" aria-label="Clinical notes" className="input" rows={3} required placeholder="Clinical notes (only doctors see these)" />
-              <textarea name="patient_summary" aria-label="Summary for the patient" className="input" rows={2} placeholder="Summary for the patient" />
-              <fieldset className="grid gap-2 sm:grid-cols-3">
-                <legend className="label">Prescription (optional)</legend>
-                <input name="medication" aria-label="Medication" className="input" placeholder="Medication" />
-                <input name="dosage" aria-label="Dosage" className="input" placeholder="Dosage" />
-                <input name="times" aria-label="Reminder times" className="input" placeholder="Times, e.g. 08:00, 20:00" />
-                <label className="muted">From<input name="start_date" type="date" className="input" defaultValue={today()} /></label>
-                <label className="muted">To<input name="end_date" type="date" className="input" defaultValue={today()} /></label>
-                <input name="instructions" aria-label="Instructions" className="input self-end" placeholder="Instructions" />
-              </fieldset>
-              <button className="btn">Save consultation</button>
-            </form>
-          ))}
-          <section className="card space-y-2">
-            <h2>Appointments</h2>
-            {h.appointments.map((a) => <p key={a.id} className="text-sm">{when(a.starts_at)} <Badge value={a.status} /></p>)}
-          </section>
-          <section className="card space-y-3">
-            <h2>Previous consultations</h2>
-            {h.consultations.length === 0 ? <Empty>None.</Empty> : h.consultations.map((c) => <div key={c.id} className="text-sm"><b>{when(c.date)}</b><p>{c.notes}</p>{c.prescriptions.map((p) => <p key={p.id} className="muted">{p.medication}, {p.dosage}</p>)}</div>)}
-          </section>
-          <section className="card space-y-4">
-            <h2>Medical reports</h2>
-            {!h.records_shared ? <Empty>The patient has not shared reports with you.</Empty> : h.records.length === 0 ? <Empty>No reports.</Empty>
-              : h.records.map((r) => <div key={r.id}><a className="text-accent-ink underline" href={`/api/records/${r.id}/file`} target="_blank" rel="noreferrer">{r.title}</a><ResultsTable record={r} /></div>)}
-          </section>
-        </Page>
-      );
-    }}</Load>
+    <Load {...history}>{(h) => (
+      <Page title={h.name} hint={[h.gender, h.date_of_birth && `born ${h.date_of_birth}`].filter(Boolean).join(" · ")}>
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="tablist" aria-label="Patient record" className="flex flex-wrap gap-2">
+            {TABS.map((t) => <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "btn !py-1.5" : "btn-light"} onClick={() => setTab(t)}>{t}</button>)}
+          </div>
+          {visits.length > 0 && (
+            <select aria-label="Visit" className="input sm:ml-auto sm:!w-72" value={visit} onChange={(e) => setChosen(Number(e.target.value))}>
+              {visits.map((a) => <option key={a.id} value={a.id}>{when(a.starts_at)} · {a.status}</option>)}
+            </select>
+          )}
+        </div>
+        <div role="tabpanel" aria-label={tab}>
+          {tab === "Pre-visit summary" && (visit ? <Load {...space}>{(s) => <Brief brief={s.brief} />}</Load> : <Empty>No visit to prepare for.</Empty>)}
+          {tab === "Consultation" && (visit ? <Load {...space}>{(s) => <Consultation key={s.appointment.id} space={s} onSaved={async () => { await history.reload(); await space.reload(); }} />}</Load> : <Empty>No visit.</Empty>)}
+          {tab === "Reports" && (
+            !h.records_shared ? <section className="card"><Empty>The patient has not shared reports with you.</Empty></section>
+              : h.records.length === 0 ? <section className="card"><Empty>No reports.</Empty></section>
+              : <div className="space-y-4">{h.records.map((r) => (
+                <section key={r.id} className="card grid gap-4 xl:grid-cols-2">
+                  <div className="space-y-2">
+                    <h2>{r.title}</h2>
+                    <iframe title={`Original: ${r.title}`} src={`/api/records/${r.id}/file`} className="h-96 w-full rounded-xl border border-line" />
+                    <a className="link text-sm" href={`/api/records/${r.id}/file`} target="_blank" rel="noreferrer">Open in a new tab</a>
+                  </div>
+                  <div className="min-w-0"><ResultsTable record={r} /></div>
+                </section>
+              ))}</div>
+          )}
+          {tab === "History" && (
+            <section className="card space-y-4">
+              <h2>Consultations</h2>
+              {h.consultations.length === 0 ? <Empty>None.</Empty> : h.consultations.map((c) => (
+                <div key={c.id} className="text-sm"><b>{when(c.date)}</b><p className="whitespace-pre-wrap">{c.notes}</p>
+                  {c.follow_up_on && <p className="muted">Follow-up: {c.follow_up_on}</p>}
+                  {c.prescriptions.map((p) => <p key={p.id} className="muted">{p.medication}, {p.dosage}</p>)}</div>
+              ))}
+              <h2>Appointments</h2>
+              {h.appointments.map((a) => <p key={a.id} className="text-sm">{when(a.starts_at)} <Badge value={a.status} /></p>)}
+            </section>
+          )}
+        </div>
+      </Page>
+    )}</Load>
   );
 }

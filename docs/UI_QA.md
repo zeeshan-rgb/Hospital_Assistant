@@ -4,7 +4,7 @@ Regenerate with the API and web app running: `cd frontend && npm run test:e2e`.
 Screenshots are written to `docs/screenshots/`. They are not committed, because they show whoever
 registered on that machine. The landing page picture is remade with `node e2e/hero.mjs`.
 
-## Automated, last run 2026-12-23 (Edge): 7 of 7 passed (6 in one run, the journey rerun after a test selector fix)
+## Automated, last run 2026-12-23 (Edge): 8 of 8 passed
 
 | Check | Coverage |
 | --- | --- |
@@ -13,8 +13,8 @@ registered on that machine. The landing page picture is remade with `node e2e/he
 | Command palette search, theme persistence, sidebar, notifications, confirm dialog | one test |
 | Patient, doctor and admin journey, including the mobile menu | one test |
 
-Not covered by the automated scan: open dialogs and menus, the doctor patient-record page, and
-screen-reader use. A passing scan does not mean the app is fully accessible.
+The doctor patient workspace has its own check (`e2e/workspace.spec.ts`, four tabs, two widths).
+Not covered: open dialogs and menus, dark theme on the workspace, and screen-reader use. A passing scan does not mean the app is fully accessible.
 
 ## Checklist
 
@@ -26,7 +26,7 @@ screen-reader use. A passing scan does not mean the app is fully accessible.
 | Confirm dialogs and toasts for every destructive or failing action | Done |
 | Reduced motion, focus rings, skip link | Done, checked by code review only |
 | Patient hub: home, care team, timeline with filters and search, visit preparation | Done |
-| Doctor Copilot redesign | Phase 4 |
+| Doctor Copilot: queue, patient search, pre-visit summary, consultation drafts, report view | Done |
 | Document Lab split view | Phase 5 |
 | Care Concierge workspace | Phase 6 |
 | Intelligence Center charts | Phase 7 |

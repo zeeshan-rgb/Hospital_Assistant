@@ -106,9 +106,24 @@ class Consultation(Base):
     appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id", ondelete="CASCADE"), unique=True)
     notes: Mapped[str] = mapped_column(Text)  # doctor-only
     patient_summary: Mapped[str] = mapped_column(Text, default="")
+    follow_up_on: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = stamp()
     appointment: Mapped[Appointment] = relationship(lazy="joined")
     prescriptions: Mapped[list["Prescription"]] = relationship(lazy="selectin")
+
+
+class ConsultationDraft(Base):
+    """A doctor's unsigned working note. It is not part of the record until approved."""
+    __tablename__ = "consultation_drafts"
+    __table_args__ = (CheckConstraint("origin in ('template','ai','doctor')", name="ck_draft_origin"),
+                      CheckConstraint("status in ('draft','approved')", name="ck_draft_status"))
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id", ondelete="CASCADE"), unique=True)
+    notes: Mapped[str] = mapped_column(Text)
+    patient_summary: Mapped[str] = mapped_column(Text, default="")
+    origin: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(10), default="draft")
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
 
 
 class Prescription(Base):
@@ -147,7 +162,7 @@ class MedicalRecord(Base):
 
 class Consent(Base):
     __tablename__ = "consents"
-    __table_args__ = (CheckConstraint("purpose in ('records','handover')", name="ck_consent_purpose"),)
+    __table_args__ = (CheckConstraint("purpose in ('records','handover','ai')", name="ck_consent_purpose"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = fk("patients.id")
     doctor_id: Mapped[int] = fk("doctors.id")

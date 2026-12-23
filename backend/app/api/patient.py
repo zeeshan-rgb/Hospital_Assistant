@@ -13,6 +13,7 @@ from ..models import (
     Appointment,
     Consent,
     Consultation,
+    ConsultationDraft,
     Doctor,
     Handover,
     MedicalRecord,
@@ -152,6 +153,11 @@ def revoke(consent_id: int, request: Request, patient: Patient = Depends(securit
     if not consent or consent.patient_id != patient.id:
         raise HTTPException(404, "Consent not found")
     consent.revoked_at = consent.revoked_at or datetime.now(timezone.utc)
+    # Unsigned drafts may hold what is being withdrawn, so they are discarded.
+    visits = select(Appointment.id).where(Appointment.patient_id == patient.id,
+                                          Appointment.doctor_id == consent.doctor_id)
+    db.execute(delete(ConsultationDraft).where(ConsultationDraft.status == "draft",
+                                               ConsultationDraft.appointment_id.in_(visits)))
     security.audit(db, patient.user, "consent.revoked", "consent", consent.id, request)
     db.commit()
     return {"ok": True}

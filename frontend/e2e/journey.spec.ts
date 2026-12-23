@@ -16,7 +16,7 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await patient.getByRole("link", { name: "Care Concierge" }).click();
   await patient.getByLabel("Your question").fill("What is HbA1c?");
   await patient.getByRole("button", { name: "Send" }).click();
-  await expect(patient.getByText(/Sources \(\d\)/).first()).toBeVisible();
+  await expect(patient.getByText(/Sources \(\d\)/).first()).toBeVisible({ timeout: 45_000 }); // may be a live model
   await patient.getByLabel("Your question").fill("I have severe chest pain");
   await patient.getByRole("button", { name: "Send" }).click();
   await expect(patient.getByText(/Call 112/).first()).toBeVisible();
@@ -62,6 +62,15 @@ test("patient, doctor and admin journey", async ({ browser }) => {
   await doctor.getByRole("link", { name: "Open" }).first().click();
   await expect(doctor.getByRole("heading", { name: "Demo Patient" })).toBeVisible();
   await expect(doctor.getByRole("cell", { name: "Haemoglobin" }).first()).toBeVisible();
+  await expect(doctor.getByText("Compiled from records, not AI-written.")).toBeVisible();
+  await doctor.getByRole("tab", { name: "Consultation" }).click();
+  await doctor.getByRole("button", { name: "Start from records" }).click();
+  // A draft from an earlier run may be on screen; replacing it asks first.
+  const replace = doctor.getByRole("button", { name: "Replace" });
+  if (await replace.isVisible()) await replace.click();
+  await expect(doctor.getByLabel("Clinical notes (only doctors see these)")).toHaveValue(/Assessment:/);
+  await doctor.getByRole("button", { name: "Save draft" }).click();
+  await expect(doctor.getByText("Draft saved.")).toBeVisible();
 
   const admin = await (await browser.newContext()).newPage();
   await signIn(admin, "admin@demo.example.com");

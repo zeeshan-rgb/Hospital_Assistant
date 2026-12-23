@@ -6,8 +6,18 @@ export type Appointment = { id: number; starts_at: string; ends_at: string; stat
 export type Test = { name: string; value: string; unit: string; reference_range: string; confidence: string; page: number; missing: string[] };
 export type MedicalRecord = { id: number; title: string; status: string; pages: number; uploaded_at: string; extracted: { report_date: string; tests: Test[]; warnings: string[] } };
 export type Prescription = { id: number; medication: string; dosage: string; instructions: string; start_date: string; end_date: string; times: string[] };
-export type Consultation = { id: number; date: string; doctor: string; patient_summary: string; notes?: string; prescriptions: Prescription[] };
+export type Consultation = { id: number; date: string; doctor: string; patient_summary: string; follow_up_on: string | null; notes?: string; prescriptions: Prescription[] };
 export type Reference = { chunk_id: number; title: string; publisher: string; source_url: string; published_on: string; version: string; page: number; text: string };
 export type Reply = { kind: "answer" | "emergency" | "restricted" | "abstain"; answer: string; references: Reference[]; notice: string };
 export type TimelineEvent = { key: string; at: string; type: "appointment" | "report" | "consultation" | "summary"; title: string; detail: string; source: string; href: string | null };
 export type CareMember = Doctor & { next_visit: string | null; last_visit: string | null; shares: string[] };
+export type Brief = {
+  reason: string;
+  summaries: { text: string; date: string }[];
+  consultations: { date: string; notes: string; follow_up_on: string | null }[];
+  medicines: { medication: string; dosage: string; until: string }[];
+  reports: { id: number; title: string; uploaded: string; report_date: string; tests: { name: string; value: string; unit: string; reference_range: string; confidence: string }[] }[];
+  not_shared: string[];
+};
+export type Draft = { notes: string; patient_summary: string; origin: "template" | "ai" | "doctor"; status: "draft" | "approved"; updated_at: string; warning?: string };
+export type Workspace = { appointment: Appointment; brief: Brief; draft: Draft | null; ai_blocker: string };

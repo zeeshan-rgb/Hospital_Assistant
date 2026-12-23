@@ -109,6 +109,7 @@ export default function PatientHome() {
               <li key={c.id}>
                 <b>{c.doctor}</b> <span className="muted">· {when(c.date)}</span>
                 <p>{c.patient_summary}</p>
+                {c.follow_up_on && <p className="font-medium">Follow-up on {c.follow_up_on}</p>}
                 {c.prescriptions.map((p) => <p key={p.id} className="muted">{p.medication}, {p.dosage}, until {p.end_date}</p>)}
               </li>
             ))}</ul>
