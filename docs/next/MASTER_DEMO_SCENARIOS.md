@@ -26,4 +26,5 @@ Compare two one-session scenarios (today), then the whole-hospital baseline, rem
 
 ## Reset
 
-A scenario preset and seed rebuild the same data before each run. Until A3 exists, reset means seeding a new database.
+`python -m scripts.generate` rebuilds the synthetic hospital from a scenario and seed (see the README).
+The small demo database is separate and is not reset by it.

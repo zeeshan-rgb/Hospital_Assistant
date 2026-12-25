@@ -5,6 +5,7 @@ from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, Index,
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
+from .permissions import ROLES
 
 EMBEDDING_DIM = 384
 
@@ -23,12 +24,12 @@ def stamp():
 
 class User(Base):
     __tablename__ = "users"
-    __table_args__ = (CheckConstraint("role in ('patient','doctor','admin')", name="ck_user_role"),)
+    __table_args__ = (CheckConstraint(f"role in ({', '.join(map(repr, ROLES))})", name="ck_user_role"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str] = mapped_column(String(200))
     full_name: Mapped[str] = mapped_column(String(120))
-    role: Mapped[str] = mapped_column(String(10))
+    role: Mapped[str] = mapped_column(String(20))
     is_active: Mapped[bool] = mapped_column(default=True)
     token_version: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = stamp()

@@ -9,6 +9,9 @@ const ROLES = {
   patient: { email: "patient@demo.example.com", pages: ["/patient", "/patient/assistant", "/patient/appointments", "/patient/records", "/patient/profile", "/patient/timeline", "/patient/prepare"] },
   doctor: { email: "asha@demo.example.com", pages: ["/doctor", "/doctor/patients", "/doctor/schedule"] },
   admin: { email: "admin@demo.example.com", pages: ["/admin", "/admin/careflow", "/admin/careflow/method", "/admin/users", "/admin/departments", "/admin/audit"] },
+  receptionist: { email: "reception@demo.example.com", pages: ["/receptionist"] },
+  nurse: { email: "nurse@demo.example.com", pages: ["/nurse"] },
+  operations: { email: "operations@demo.example.com", pages: ["/admin", "/admin/careflow"] },
 };
 
 async function signIn(page: Page, email: string) {

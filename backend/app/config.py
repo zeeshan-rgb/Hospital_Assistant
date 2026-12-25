@@ -21,6 +21,12 @@ class Settings(BaseSettings):
     llm_provider: str = "groq"  # "groq", or "none" for offline extractive answers
     llm_model: str = "openai/gpt-oss-120b"
     groq_api_key: str = ""  # without it the assistant stays in extractive mode
+    # optional departments, comma separated; leave one out to switch it off in the API and the screens
+    features: str = "reception,nursing,laboratory,pharmacy,billing,operations,caregiver"
+
+    @property
+    def modules(self) -> set[str]:
+        return {m.strip() for m in self.features.split(",") if m.strip()}
 
 
 @lru_cache

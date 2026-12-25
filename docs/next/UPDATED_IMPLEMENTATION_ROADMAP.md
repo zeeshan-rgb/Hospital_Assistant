@@ -5,7 +5,7 @@ Each stage ends with all tests passing, documents updated, a commit and the owne
 | Stage | Backlog | Outcome | Request phases |
 | --- | --- | --- | --- |
 | 0 | audit and design | done | 0, 1 |
-| 1 | A1-A3 | roles and synthetic hospital | 3 |
+| 1 | A1-A3 | **done**: roles and synthetic hospital | 3 |
 | 2 | B1-B4 | a patient can arrive, check in and be seen by a nurse | 4, 6 |
 | 3 | B5-B7 | orders, laboratory and pharmacy | 5, 7, 8 |
 | 4 | B8-B11 | beds, billing, caregivers, full journey | 9, 10 |

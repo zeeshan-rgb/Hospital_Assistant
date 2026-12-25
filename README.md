@@ -45,6 +45,27 @@ Password for all: `Demo-Pass-2026!`
 | Patient | patient@demo.example.com |
 | Doctor | asha@demo.example.com, imran@demo.example.com |
 | Admin | admin@demo.example.com |
+| Receptionist | reception@demo.example.com |
+| Operations manager | operations@demo.example.com |
+| Nurse, lab, pharmacy, billing, caregiver | nurse@, lab@, pharmacy@, billing@, caregiver@demo.example.com |
+
+The nurse, laboratory, pharmacy, billing and caregiver portals are placeholders for now: they sign in,
+but their work screens are not built. An administrator adds more staff on the Users page. Set `FEATURES`
+in `.env` to switch departments off.
+
+### A larger synthetic hospital
+
+Stop the app, then build a hospital with more doctors, patients and six weeks of visits. It has its own
+database, so the demo data is left alone. The same seed, scenario and `--date` give the same hospital,
+and running it again resets it. Scenarios: `normal`, `busy`, `cancellations`.
+
+```powershell
+cd backend; ..\.venv\Scripts\python -m scripts.generate --seed 1 --scenario busy; cd ..
+```
+
+```powershell
+.\.venv\Scripts\python backend\run.py --synthetic
+```
 
 A sample report for upload is at `data/synthetic_seed_data/sample_lab_report.pdf`.
 

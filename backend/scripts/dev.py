@@ -23,7 +23,8 @@ def ensure_secret_key(env_file: Path = ENV_FILE) -> None:
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("DATABASE_URL", start())
+    name = "hospital_synthetic" if "--synthetic" in sys.argv else "hospital"  # see scripts/generate.py
+    os.environ.setdefault("DATABASE_URL", start(name))
     ensure_secret_key()
     os.environ.setdefault("TRUST_PROXY", "true")
     command.upgrade(Config("alembic.ini"), "head")

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from .config import get_settings
 from .db import get_db
 from .models import AuditLog, Doctor, Patient, User
+from .permissions import PERMISSIONS, enabled
 
 COOKIE = "session"
 _hasher = PasswordHasher()
@@ -64,19 +65,23 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     return user
 
 
-def require_role(*roles: str):
+def require(permission: str):
+    roles = PERMISSIONS[permission]  # a misspelt permission fails at start-up, not at request time
+
     def dep(user: User = Depends(current_user)) -> User:
         if user.role not in roles:
             raise HTTPException(403, "You do not have permission to do this")
+        if not enabled(user.role):
+            raise HTTPException(404, "This module is switched off")
         return user
     return dep
 
 
-def current_patient(user: User = Depends(require_role("patient")), db: Session = Depends(get_db)) -> Patient:
+def current_patient(user: User = Depends(require("patient.self")), db: Session = Depends(get_db)) -> Patient:
     return db.scalars(select(Patient).where(Patient.user_id == user.id)).one()
 
 
-def current_doctor(user: User = Depends(require_role("doctor")), db: Session = Depends(get_db)) -> Doctor:
+def current_doctor(user: User = Depends(require("doctor.clinical")), db: Session = Depends(get_db)) -> Doctor:
     doctor = db.scalars(select(Doctor).where(Doctor.user_id == user.id)).one()
     if not doctor.is_approved:
         raise HTTPException(403, "Your doctor account is waiting for administrator approval")

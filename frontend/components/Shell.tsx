@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { toggleTheme } from "@/lib/theme";
-import type { Role, User } from "@/lib/types";
+import { Role, roleName, User } from "@/lib/types";
 import { Brand } from "./Brand";
 import { CommandPalette } from "./shell/CommandPalette";
 import { NAV } from "./shell/nav";
@@ -15,7 +15,7 @@ import { ThemeToggle } from "./ThemeToggle";
 import { Loading } from "./ui";
 
 /** Application frame and sign-in guard for one portal. The API enforces permissions; this only routes. */
-export function Shell({ role, children }: { role: Role; children: ReactNode }) {
+export function Shell({ role, also, children }: { role: Role; also?: Role; children: ReactNode }) {
   const t = useT();
   const lang = useLang();
   const [user, setUser] = useState<User>();
@@ -24,14 +24,16 @@ export function Shell({ role, children }: { role: Role; children: ReactNode }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const path = usePathname();
-  const items = NAV[role];
+  const items = NAV[user?.role ?? role];
   const current = [...items].reverse().find((i) => path === i.href || path.startsWith(`${i.href}/`));
 
   useEffect(() => {
     api<User>("/auth/me")
-      .then((u) => (u.role === role ? setUser(u) : router.replace(`/${u.role}`)))
+      // a second role may share this portal, but only the pages in its own menu
+      .then((u) => (u.role === role || (u.role === also && NAV[u.role].some((i) => i.href === path || (i.href !== `/${role}` && path.startsWith(`${i.href}/`))))
+        ? setUser(u) : router.replace(`/${u.role}`)))
       .catch(() => router.replace("/login"));
-  }, [role, router]);
+  }, [role, also, path, router]);
   // Only the patient portal is translated. The choice on this device wins over the saved preference.
   useEffect(() => {
     if (role !== "patient") return setLanguage("en");
@@ -75,7 +77,7 @@ export function Shell({ role, children }: { role: Role; children: ReactNode }) {
     <div className="min-h-screen lg:flex">
       <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">{t("Skip to content")}</a>
       <aside className={`sticky top-0 hidden h-screen shrink-0 flex-col gap-6 bg-navy p-3 transition-[width] lg:flex ${collapsed ? "w-[4.5rem]" : "w-60"}`}>
-        <Link href={`/${role}`} className="px-1.5 pt-2"><Brand compact={collapsed} onNavy /></Link>
+        <Link href={`/${user.role}`} className="px-1.5 pt-2"><Brand compact={collapsed} onNavy /></Link>
         {links(collapsed)}
         <button className="mt-auto flex cursor-pointer items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm text-on-navy hover:bg-navy-2" aria-pressed={collapsed}
           onClick={() => { localStorage.setItem("mn-sidebar", collapsed ? "open" : "collapsed"); setCollapsed(!collapsed); }}>
@@ -91,7 +93,7 @@ export function Shell({ role, children }: { role: Role; children: ReactNode }) {
         <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-surface px-3 py-2 lg:px-6">
           <button className="icon-btn lg:hidden" aria-label="Open menu" onClick={() => drawer.current?.showModal()}><Menu className="size-5" /></button>
           <ol aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1 text-sm">
-            <li className="hidden capitalize text-muted sm:block">{t(role)}</li>
+            <li className="hidden capitalize text-muted sm:block">{t(roleName(user.role))}</li>
             {current && <><li aria-hidden className="hidden text-muted sm:block"><ChevronRight className="size-4" /></li>
               <li className="truncate font-medium">{path === current.href ? t(current.label) : <Link className="link" href={current.href}>{t(current.label)}</Link>}</li></>}
             {current && path !== current.href && <><li aria-hidden className="text-muted"><ChevronRight className="size-4" /></li><li aria-current="page" className="text-muted">{t("Details")}</li></>}
@@ -118,10 +120,11 @@ export function Shell({ role, children }: { role: Role; children: ReactNode }) {
           </details>
         </header>
         <main id="content" key={path} className="page-enter mx-auto w-full max-w-6xl flex-1 p-4 lg:p-8">
-          {role === "doctor" && user.approved === false ? <p className="card">Your account is waiting for an administrator to approve it.</p> : children}
+          {!user.module_enabled ? <p className="card">This department module is switched off. Ask the hospital administrator.</p>
+            : role === "doctor" && user.approved === false ? <p className="card">Your account is waiting for an administrator to approve it.</p> : children}
         </main>
       </div>
-      <CommandPalette open={palette} onClose={() => setPalette(false)} role={role} items={items} actions={actions} />
+      <CommandPalette open={palette} onClose={() => setPalette(false)} role={user.role} items={items} actions={actions} />
     </div>
   );
 }

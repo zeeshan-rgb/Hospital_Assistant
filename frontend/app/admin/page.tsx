@@ -5,7 +5,7 @@ import { Bars, Daily, DailyColumns, Hour, PeakHours, percent } from "@/component
 import { Badge, Empty, Load, Page } from "@/components/ui";
 import { useApi, when } from "@/lib/api";
 import { saveFile, toCsv } from "@/lib/download";
-import type { Appointment } from "@/lib/types";
+import type { Appointment, User } from "@/lib/types";
 
 type Stats = { patients: number; doctors: number; pending_doctors: number; records: number };
 type DoctorRow = { doctor: string; department: string; appointments: number; cancelled: number; booked_minutes: number; offered_minutes: number; utilization: number | null };
@@ -17,13 +17,29 @@ type Report = {
 };
 const KINDS: Record<string, string> = { answer: "Answered with sources", abstain: "No reliable source", restricted: "Refused (diagnosis or medicine)", emergency: "Emergency redirect", tool: "Own-record actions", unknown: "Other" };
 
+/** Names patients, so it is shown to the administrator only. */
+function RecentAppointments() {
+  const appointments = useApi<Appointment[]>("/appointments");
+  return (
+    <section className="card">
+      <h2 className="mb-2">Recent appointments</h2>
+      <Load {...appointments}>{(items) => items.length === 0 ? <Empty>No appointments yet.</Empty> : (
+        <div className="overflow-x-auto"><table className="stack">
+          <thead><tr><th>When</th><th>Patient</th><th>Doctor</th><th>Status</th></tr></thead>
+          <tbody>{items.slice(0, 10).map((a) => <tr key={a.id}><td>{when(a.starts_at)}</td><td>{a.patient}</td><td>{a.doctor}</td><td><Badge value={a.status} /></td></tr>)}</tbody>
+        </table></div>
+      )}</Load>
+    </section>
+  );
+}
+
 export default function IntelligenceCenter() {
   const [filters, setFilters] = useState({ from: "", to: "", department_id: "" });
   const query = new URLSearchParams(Object.entries(filters).filter(([, v]) => v)).toString();
   const report = useApi<Report>(`/admin/analytics?${query}`);
   const departments = useApi<{ id: number; name: string }[]>("/departments");
   const stats = useApi<Stats>("/admin/stats");
-  const appointments = useApi<Appointment[]>("/appointments");
+  const me = useApi<User>("/auth/me");
   const set = (key: keyof typeof filters, value: string) => setFilters((f) => ({ ...f, [key]: value }));
 
   function exportCsv(r: Report) {
@@ -102,15 +118,7 @@ export default function IntelligenceCenter() {
         </dl>
       )}</Load>
 
-      <section className="card">
-        <h2 className="mb-2">Recent appointments</h2>
-        <Load {...appointments}>{(items) => items.length === 0 ? <Empty>No appointments yet.</Empty> : (
-          <div className="overflow-x-auto"><table className="stack">
-            <thead><tr><th>When</th><th>Patient</th><th>Doctor</th><th>Status</th></tr></thead>
-            <tbody>{items.slice(0, 10).map((a) => <tr key={a.id}><td>{when(a.starts_at)}</td><td>{a.patient}</td><td>{a.doctor}</td><td><Badge value={a.status} /></td></tr>)}</tbody>
-          </table></div>
-        )}</Load>
-      </section>
+      {me.data?.role === "admin" && <RecentAppointments />}
     </Page>
   );
 }

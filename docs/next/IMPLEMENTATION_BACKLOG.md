@@ -10,6 +10,9 @@ In order. Each item is done only with screen, endpoint, stored data, authorizati
 | A2 | Workspace shell per role, `FEATURES` switches | a disabled module is refused by the API, not only hidden |
 | A3 | Synthetic hospital generator with reset | same seed gives the same data; every record is marked synthetic |
 
+A1-A3 are done. Module screens for nursing, laboratory, pharmacy, billing and caregivers come with their
+own items below; until then those portals say so.
+
 ## B. One patient, one connected hospital
 
 | # | Item | Accepted when |

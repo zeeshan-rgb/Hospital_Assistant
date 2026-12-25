@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from sqlalchemy import select
+from sqlalchemy import false, select
 from sqlalchemy.orm import Session
 
 from .. import schemas, security
@@ -16,11 +16,14 @@ router = APIRouter(prefix="/appointments", tags=["appointments"])
 
 def scoped(db: Session, user: User):
     query = select(Appointment)
+    if user.role == "admin":
+        return query
     if user.role == "patient":
-        query = query.where(Appointment.patient_id.in_(select(Patient.id).where(Patient.user_id == user.id)))
+        return query.where(Appointment.patient_id.in_(select(Patient.id).where(Patient.user_id == user.id)))
     elif user.role == "doctor":
-        query = query.where(Appointment.doctor_id.in_(select(Doctor.id).where(Doctor.user_id == user.id)))
-    return query
+        return query.where(Appointment.doctor_id.in_(select(Doctor.id).where(Doctor.user_id == user.id)))
+    else:
+        return query.where(false())  # any other role sees none, even if a permission is granted by mistake
 
 
 def owned(db: Session, user: User, appointment_id: int) -> Appointment:
@@ -43,7 +46,7 @@ def tell_both(db: Session, appt: Appointment, verb: str) -> None:
 
 @router.get("")
 def list_appointments(response: Response, limit: int | None = None, offset: int = 0,
-                      user: User = Depends(security.current_user), db: Session = Depends(get_db)):
+                      user: User = Depends(security.require("appointment.own")), db: Session = Depends(get_db)):
     query = scoped(db, user).order_by(Appointment.starts_at.desc(), Appointment.id.desc())
     rows = db.scalars(Page(200).apply(db, response, query, limit, offset)).unique()
     return [appointment_out(a) for a in rows]
@@ -65,7 +68,7 @@ def book(body: schemas.Book, request: Request, patient: Patient = Depends(securi
 
 
 @router.post("/{appointment_id}/cancel")
-def cancel(appointment_id: int, request: Request, user: User = Depends(security.current_user),
+def cancel(appointment_id: int, request: Request, user: User = Depends(security.require("appointment.own")),
            db: Session = Depends(get_db)):
     appt = owned(db, user, appointment_id)
     require_open(appt)
@@ -78,7 +81,7 @@ def cancel(appointment_id: int, request: Request, user: User = Depends(security.
 
 @router.post("/{appointment_id}/reschedule")
 def reschedule(appointment_id: int, body: schemas.Reschedule, request: Request,
-               user: User = Depends(security.require_role("patient", "admin")), db: Session = Depends(get_db)):
+               user: User = Depends(security.require("appointment.reschedule")), db: Session = Depends(get_db)):
     appt = owned(db, user, appointment_id)
     require_open(appt)
     appt.starts_at, appt.ends_at = svc.find_slot(db, appt.doctor_id, body.starts_at)

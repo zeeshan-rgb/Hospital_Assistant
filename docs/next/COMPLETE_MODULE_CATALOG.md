@@ -5,7 +5,7 @@
 | Module | State | Effort | Note |
 | --- | --- | --- | --- |
 | Sign-in, sessions, password reset | Built | | |
-| Roles for 10 kinds of user | Plan | M | permission table, one dashboard each |
+| Roles for 10 kinds of user | Built | | front desk and operations have screens; five are placeholders |
 | Patient registration, patient number, duplicate check | Plan | M | self-registration exists |
 | QR check-in, kiosk, queue token | Plan | M | |
 | Department and doctor queues, waiting-room board | Plan | M | |
@@ -33,7 +33,7 @@
 | FHIR export, audit log, consent | Built | | |
 | Emergency-access simulation, access review | Plan | S | |
 | Hindi and Telugu patient portal | Built | | wording unreviewed |
-| Synthetic hospital generator, scenario presets, reset | Plan | M | needed by everything above |
+| Synthetic hospital generator, scenario presets, reset | Built | | grows as modules are added |
 | Referrals, certificates, incidents, equipment | Later | S each | |
 | Operation theatre, blood bank, ambulance, procurement | Later | M each | |
 | DICOM viewer, chronic care, trial registry | Later | M each | |

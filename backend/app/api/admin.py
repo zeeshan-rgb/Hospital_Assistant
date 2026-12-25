@@ -1,3 +1,4 @@
+import secrets
 from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -5,18 +6,21 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import schemas, security
+from .. import permissions, schemas, security
 from ..db import get_db
 from ..models import AIMessage, Appointment, AuditLog, Department, Doctor, MedicalRecord, User
 from ..services import analytics, simulation
 from ..services.appointments import notify, tz
 from .paging import Page
 
-admin_only = security.require_role("admin")
+admin_only = security.require("admin.manage")
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(admin_only)])
+# figures without patient names, shared with the operations manager
+operations = APIRouter(prefix="/admin", tags=["operations"],
+                       dependencies=[Depends(security.require("operations.view"))])
 
 
-@router.get("/stats")
+@operations.get("/stats")
 def stats(db: Session = Depends(get_db)):
     def count(model, *where):
         return db.scalar(select(func.count()).select_from(model).where(*where))
@@ -28,7 +32,7 @@ def stats(db: Session = Depends(get_db)):
             "appointments": {s: by_status.get(s, 0) for s in ("booked", "completed", "cancelled")}}
 
 
-@router.get("/analytics")
+@operations.get("/analytics")
 def intelligence(first: date | None = Query(None, alias="from"), last: date | None = Query(None, alias="to"),
                  department_id: int | None = None, db: Session = Depends(get_db)):
     today = datetime.now(tz()).date()
@@ -39,7 +43,7 @@ def intelligence(first: date | None = Query(None, alias="from"), last: date | No
             "assistant": analytics.assistant_use(db, first, last)}
 
 
-@router.post("/careflow/simulate",
+@operations.post("/careflow/simulate",
              dependencies=[Depends(security.rate_limit("simulate", 30, 60, per_user=True))])
 def careflow(body: schemas.SimulationIn):
     """Synthetic what-if model. Reads and writes no hospital records."""
@@ -60,6 +64,24 @@ def users(response: Response, q: str = "", limit: int | None = None, offset: int
              "approved": doctors[u.id].is_approved if u.id in doctors else None,
              "registration_no": doctors[u.id].registration_no if u.id in doctors else None}
             for u in db.scalars(Page(500).apply(db, response, query, limit, offset))]
+
+
+@router.post("/users", status_code=201)
+def add_staff(body: schemas.StaffIn, request: Request, admin: User = Depends(admin_only),
+              db: Session = Depends(get_db)):
+    """Staff accounts. The administrator never chooses or sees a password: the person sets it with the code."""
+    if not permissions.enabled(body.role):
+        raise HTTPException(422, "That module is switched off")
+    user = User(email=body.email.lower(), full_name=body.full_name.strip(), role=body.role,
+                password_hash=security.hash_password(secrets.token_urlsafe(32)))
+    db.add(user)
+    try:
+        db.flush()
+    except IntegrityError:
+        raise HTTPException(409, "An account with this email already exists")
+    security.audit(db, admin, "user.created", "user", user.id, request)
+    db.commit()
+    return {"id": user.id, "name": user.full_name, "code": security.make_reset_code(user), "minutes": 30}
 
 
 @router.post("/doctors/{doctor_id}/approve")

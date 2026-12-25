@@ -3,7 +3,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .. import schemas, security
+from .. import permissions, schemas, security
 from ..config import get_settings
 from ..db import get_db
 from ..models import Doctor, Patient, User
@@ -12,7 +12,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 def public(user: User, db: Session) -> dict:
-    out = {"id": user.id, "email": user.email, "full_name": user.full_name, "role": user.role}
+    out = {"id": user.id, "email": user.email, "full_name": user.full_name, "role": user.role,
+           "module_enabled": permissions.enabled(user.role)}
     if user.role == "doctor":
         out["approved"] = bool(db.scalar(select(Doctor.is_approved).where(Doctor.user_id == user.id)))
     return out

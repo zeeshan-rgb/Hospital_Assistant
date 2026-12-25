@@ -1,5 +1,8 @@
-export type Role = "patient" | "doctor" | "admin";
-export type User = { id: number; email: string; full_name: string; role: Role; approved?: boolean };
+export const STAFF_ROLES = ["receptionist", "nurse", "lab_technician", "pharmacist", "billing_officer", "operations_manager", "caregiver"] as const;
+export type StaffRole = (typeof STAFF_ROLES)[number];
+export type Role = "patient" | "doctor" | "admin" | StaffRole;
+export const roleName = (role: string) => role.replace("_", " ");
+export type User = { id: number; email: string; full_name: string; role: Role; approved?: boolean; module_enabled: boolean };
 export type Doctor = { id: number; name: string; specialization: string; bio: string; department_id: number | null; department: string | null };
 export type Department = { id: number; name: string; description: string };
 export type Appointment = { id: number; starts_at: string; ends_at: string; status: string; reason: string; doctor_id: number; doctor: string; patient_id: number; patient: string };

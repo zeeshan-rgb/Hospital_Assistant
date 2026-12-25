@@ -1,16 +1,25 @@
 """Synthetic demonstration data. Every person here is invented. Never run against real data."""
 from datetime import date, time
+from functools import cache
 from pathlib import Path
 
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.ai.ingest import ingest_folder
 from app.db import get_sessionmaker
 from app.models import Availability, Department, Doctor, Patient, User
 from app.security import hash_password
 
+STAFF = [("reception@demo.example.com", "Demo Receptionist", "receptionist"),
+         ("nurse@demo.example.com", "Demo Nurse", "nurse"),
+         ("lab@demo.example.com", "Demo Lab Technician", "lab_technician"),
+         ("pharmacy@demo.example.com", "Demo Pharmacist", "pharmacist"),
+         ("billing@demo.example.com", "Demo Billing Officer", "billing_officer"),
+         ("operations@demo.example.com", "Demo Operations Manager", "operations_manager"),
+         ("caregiver@demo.example.com", "Demo Caregiver", "caregiver")]
 ROOT = Path(__file__).resolve().parents[2]
 DEMO_PASSWORD = "Demo-Pass-2026!"  # synthetic accounts only
 SAMPLE_ROWS = [("Haemoglobin", "13.4", "g/dL", "13.0 - 17.0"), ("Total WBC Count", "7200", "cells/cumm", "4000 - 11000"),
@@ -34,10 +43,24 @@ def sample_report(path: Path) -> None:
     c.save()
 
 
+@cache
+def demo_hash() -> str:
+    return hash_password(DEMO_PASSWORD)  # hashing is slow on purpose; once per process is enough
+
+
+def add_staff(db: Session) -> None:
+    """Adds any missing staff account, so that an older demo database gets them too."""
+    have = set(db.scalars(select(User.email)))
+    db.add_all(User(email=email, full_name=name, role=role, password_hash=demo_hash())
+               for email, name, role in STAFF if email not in have)
+    db.commit()
+
+
 def run() -> None:
     sample_report(ROOT / "data" / "synthetic_seed_data" / "sample_lab_report.pdf")
     with get_sessionmaker()() as db:
         ingest_folder(db, ROOT / "knowledge_base" / "documents")
+        add_staff(db)
         if db.scalar(select(User.id).where(User.email == "admin@demo.example.com")):
             return
         departments = [Department(name=n, description=d) for n, d in
@@ -46,7 +69,7 @@ def run() -> None:
         db.add_all(departments)
 
         def user(email, name, role):
-            u = User(email=email, full_name=name, role=role, password_hash=hash_password(DEMO_PASSWORD))
+            u = User(email=email, full_name=name, role=role, password_hash=demo_hash())
             db.add(u)
             db.flush()
             return u

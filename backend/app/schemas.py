@@ -17,6 +17,13 @@ class Register(BaseModel):
     registration_no: str = Field("", max_length=60)
 
 
+class StaffIn(BaseModel):
+    email: EmailStr
+    full_name: str = Field(min_length=2, max_length=120)
+    role: Literal["nurse", "receptionist", "lab_technician", "pharmacist", "billing_officer",
+                  "operations_manager", "caregiver"]
+
+
 class Login(BaseModel):
     email: EmailStr
     password: str = Field(max_length=128)

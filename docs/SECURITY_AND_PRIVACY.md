@@ -4,6 +4,9 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
 
 ## Implemented
 
+- Ten roles. Routes ask for a named permission (`backend/app/permissions.py`), and a test calls every
+  route as every role. Staff accounts are created by an administrator, who never sees their password.
+  The front desk sees who is expected today, not why. A switched-off department is refused by the API.
 - Argon2 password hashing; HttpOnly, SameSite=Lax session cookie; logout and deactivation revoke sessions.
 - The local start takes `SECRET_KEY` from `.env`, or makes a random one for that run, and both servers listen
   on 127.0.0.1 only. To open the app to a network deliberately, change the `start` script in `frontend/package.json`.
