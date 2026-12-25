@@ -1,0 +1,41 @@
+# Module catalog
+
+**Built** = exists today (see the audit for how well it is tested). **Plan** = to build, in backlog order. **Later** = only if time remains. Effort is relative: S, M, L.
+
+| Module | State | Effort | Note |
+| --- | --- | --- | --- |
+| Sign-in, sessions, password reset | Built | | |
+| Roles for 10 kinds of user | Plan | M | permission table, one dashboard each |
+| Patient registration, patient number, duplicate check | Plan | M | self-registration exists |
+| QR check-in, kiosk, queue token | Plan | M | |
+| Department and doctor queues, waiting-room board | Plan | M | |
+| Appointments | Built | | |
+| Nursing intake, vitals, notes, handover | Plan | M | |
+| Doctor workspace, drafts, approval | Built | | orders, referral, discharge to add |
+| Laboratory orders to verified report | Plan | L | |
+| Pharmacy stock, batches, dispensing | Plan | L | purchase orders later |
+| Billing, invoices, claim checklist | Plan | M | no approval decisions, no real payments |
+| Wards, beds, admission, transfer, discharge | Plan | M | |
+| Caregiver access | Plan | M | |
+| Document extraction and review | Built | | OCR unverified |
+| Document comparison across dates, versions | Plan | M | |
+| AI assistant with sources and tools | Built | | |
+| Agent registry, traces, orchestrator | Plan | M | |
+| Semantic retrieval | Plan | M | needs a model download |
+| Consultation scribe from synthetic transcript | Plan | M | |
+| Telehealth video | Plan | L | same-network demo |
+| Simulated device readings | Plan | M | trends and data gaps only |
+| Single-session simulation | Built | | |
+| Hospital digital twin, saved experiments | Plan | L | |
+| AI governance console | Plan | M | |
+| Research and knowledge center | Plan | M | needs approved sources |
+| Operational analytics | Built | | |
+| FHIR export, audit log, consent | Built | | |
+| Emergency-access simulation, access review | Plan | S | |
+| Hindi and Telugu patient portal | Built | | wording unreviewed |
+| Synthetic hospital generator, scenario presets, reset | Plan | M | needed by everything above |
+| Referrals, certificates, incidents, equipment | Later | S each | |
+| Operation theatre, blood bank, ambulance, procurement | Later | M each | |
+| DICOM viewer, chronic care, trial registry | Later | M each | |
+
+Optional departments are switched by a `FEATURES` setting, checked by the API as well as the menu.

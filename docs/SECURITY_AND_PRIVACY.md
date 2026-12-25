@@ -5,6 +5,8 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
 ## Implemented
 
 - Argon2 password hashing; HttpOnly, SameSite=Lax session cookie; logout and deactivation revoke sessions.
+- The local start takes `SECRET_KEY` from `.env`, or makes a random one for that run, and both servers listen
+  on 127.0.0.1 only. To open the app to a network deliberately, change the `start` script in `frontend/package.json`.
 - State-changing requests need a custom header (cross-site request forgery defence); no CORS is enabled.
 - Role checks on the server; a doctor needs an appointment to see a patient, plus consent to see reports.
 - PDF type, size, page and password checks; generated file names; authorised, no-store downloads.
