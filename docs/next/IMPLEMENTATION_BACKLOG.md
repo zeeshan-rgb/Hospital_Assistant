@@ -29,6 +29,9 @@ own items below; until then those portals say so.
 | B10 | Caregiver grants | expiry and revocation take effect on the next request |
 | B11 | End-to-end browser test of the whole journey | passes from registration to discharge |
 
+B1-B4 are done (`backend/tests/test_visits.py`, `frontend/e2e/arrival.spec.ts`). Nursing handover, a kiosk
+and waiting-time estimates were not part of them and are not built.
+
 ## C. Intelligence
 
 | # | Item | Accepted when |

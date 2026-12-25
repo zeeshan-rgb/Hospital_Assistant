@@ -21,6 +21,9 @@ PERMISSIONS: dict[str, set[str]] = {
     "appointment.own": {"patient", "doctor", "admin"},  # list and cancel, limited to their own rows
     "appointment.reschedule": {"patient", "admin"},
     "reception.view": {"receptionist"},
+    "reception.manage": {"receptionist"},
+    "nursing.intake": {"nurse"},
+    "queue.board": {"receptionist", "nurse"},
     "operations.view": {"operations_manager", "admin"},
     "admin.manage": {"admin"},
 }

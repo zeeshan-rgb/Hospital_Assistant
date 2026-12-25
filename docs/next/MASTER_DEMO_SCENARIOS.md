@@ -4,10 +4,10 @@ These describe the target. Only steps marked (today) work now. All data is synth
 
 ## A. One patient, one hospital (about 20 minutes, 10 for the short path)
 
-1. Reception registers the patient and issues a QR token.
-2. Patient checks in; the waiting-room board updates.
-3. Nurse records vitals.
-4. Doctor opens the queue (today), reviews history (today), drafts and approves a note (today), orders a test.
+1. Reception registers the patient (today).
+2. Patient checks in with a code or as a walk-in and gets a token; the waiting-room board updates (today).
+3. Nurse records vitals (today).
+4. Doctor calls the patient in (today), reviews vitals and history (today), drafts and approves a note (today), orders a test.
 5. Laboratory registers the sample, enters and verifies the result.
 6. Patient reads the report and asks what a term means (today).
 7. Pharmacist dispenses the prescription.

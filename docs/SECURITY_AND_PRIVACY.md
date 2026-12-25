@@ -7,6 +7,10 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
 - Ten roles. Routes ask for a named permission (`backend/app/permissions.py`), and a test calls every
   route as every role. Staff accounts are created by an administrator, who never sees their password.
   The front desk sees who is expected today, not why. A switched-off department is refused by the API.
+- Arrivals: a visit changes stage only along listed moves, each tied to a permission and logged with who and
+  when. A nurse sees a patient only while that patient has an open visit today. A correction to vitals is a
+  new entry; the old one stays. The waiting-room board carries tokens only. Check-in codes are keyed to the
+  appointment and its day, and the desk still has to be signed in to use one.
 - Argon2 password hashing; HttpOnly, SameSite=Lax session cookie; logout and deactivation revoke sessions.
 - The local start takes `SECRET_KEY` from `.env`, or makes a random one for that run, and both servers listen
   on 127.0.0.1 only. To open the app to a network deliberately, change the `start` script in `frontend/package.json`.
@@ -24,6 +28,9 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
 
 ## Known gaps before any real use
 
+- Any nurse sees every open visit of the day; nurses are not assigned to departments.
+- The front desk can search patients by name, phone or number. Searches are audited, but the search text is not kept.
+- A patient registered at the desk without an email has a placeholder address and cannot sign in.
 - No email verification or multi-factor authentication. Reset relies on an administrator checking who is
   asking; an administrator could use a link to take over a patient or doctor account. A forgotten
   administrator password can only be fixed in the database.

@@ -49,9 +49,22 @@ Password for all: `Demo-Pass-2026!`
 | Operations manager | operations@demo.example.com |
 | Nurse, lab, pharmacy, billing, caregiver | nurse@, lab@, pharmacy@, billing@, caregiver@demo.example.com |
 
-The nurse, laboratory, pharmacy, billing and caregiver portals are placeholders for now: they sign in,
+The laboratory, pharmacy, billing and caregiver portals are placeholders for now: they sign in,
 but their work screens are not built. An administrator adds more staff on the Users page. Set `FEATURES`
 in `.env` to switch departments off.
+
+### A patient's arrival
+
+1. **Front desk** (`reception@`): *Register and walk-in* finds or registers a patient and adds them to a
+   doctor's queue. A patient with an appointment today is checked in from *Today*, by button or by the code
+   shown on the patient's *Appointments* page (a USB QR scanner types it in; the camera is not used).
+2. **Nurse** (`nurse@`): *Intake* records vitals and notes, then sends the patient to the waiting room.
+3. **Doctor**: *Arrived* lists who is waiting; *Call in*, then record the consultation as usual.
+
+*Waiting room* shows token numbers only, for a screen patients can see. Tokens follow arrival order; nothing
+ranks patients by how ill they are, so an emergency must be handled by staff directly, not through the queue.
+
+Not built: a self-service kiosk, waiting-time estimates, and arrivals in the generated synthetic hospital.
 
 ### A larger synthetic hospital
 

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from .. import schemas, security
 from ..db import get_db
-from ..models import Appointment, Doctor, Patient, User
+from ..models import Appointment, Doctor, Patient, User, Visit
 from ..services import appointments as svc
 from .common import appointment_out
 from .paging import Page
@@ -36,6 +36,11 @@ def owned(db: Session, user: User, appointment_id: int) -> Appointment:
 def require_open(appt: Appointment) -> None:
     if appt.status != "booked" or appt.starts_at <= datetime.now(timezone.utc):
         raise HTTPException(409, "Only upcoming booked appointments can be changed")
+
+
+def require_not_arrived(db: Session, appt: Appointment) -> None:
+    if db.scalar(select(Visit.id).where(Visit.appointment_id == appt.id)):
+        raise HTTPException(409, "This visit is already checked in. Please speak to the front desk.")
 
 
 def tell_both(db: Session, appt: Appointment, verb: str) -> None:
@@ -72,6 +77,7 @@ def cancel(appointment_id: int, request: Request, user: User = Depends(security.
            db: Session = Depends(get_db)):
     appt = owned(db, user, appointment_id)
     require_open(appt)
+    require_not_arrived(db, appt)
     appt.status = "cancelled"
     tell_both(db, appt, "cancelled")
     security.audit(db, user, "appointment.cancelled", "appointment", appt.id, request)
@@ -84,6 +90,7 @@ def reschedule(appointment_id: int, body: schemas.Reschedule, request: Request,
                user: User = Depends(security.require("appointment.reschedule")), db: Session = Depends(get_db)):
     appt = owned(db, user, appointment_id)
     require_open(appt)
+    require_not_arrived(db, appt)
     appt.starts_at, appt.ends_at = svc.find_slot(db, appt.doctor_id, body.starts_at)
     tell_both(db, appt, "moved")
     security.audit(db, user, "appointment.rescheduled", "appointment", appt.id, request)

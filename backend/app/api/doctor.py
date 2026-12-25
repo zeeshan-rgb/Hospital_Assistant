@@ -20,8 +20,9 @@ from ..models import (
     MedicationReminder,
     Patient,
     Prescription,
+    Visit,
 )
-from ..services import brief
+from ..services import brief, visits
 from ..services.appointments import notify, tz
 from .common import appointment_out, consultation_out, doctor_out, has_consent, record_out, require_relationship
 
@@ -100,6 +101,44 @@ def queue(doctor: Doctor = Depends(security.current_doctor), db: Session = Depen
     }
 
 
+@router.get("/visits")
+def waiting(doctor: Doctor = Depends(security.current_doctor), db: Session = Depends(get_db)):
+    """Today's patients who have arrived, in token order."""
+    return [{"visit_id": v.id, "appointment_id": v.appointment_id, "token": visits.label(v), "stage": v.stage,
+             "patient_id": v.appointment.patient_id, "patient": v.appointment.patient.user.full_name}
+            for v in visits.today(db) if v.appointment.doctor_id == doctor.id and v.stage in visits.OPEN]
+
+
+def own_arrival(db: Session, doctor: Doctor, visit_id: int) -> Visit:
+    visit = db.get(Visit, visit_id)
+    if not visit or visit.appointment.doctor_id != doctor.id:
+        raise HTTPException(404, "Visit not found")
+    return visit
+
+
+@router.post("/visits/{visit_id}/call")
+def call_in(visit_id: int, request: Request, doctor: Doctor = Depends(security.current_doctor),
+            db: Session = Depends(get_db)):
+    visit = own_arrival(db, doctor, visit_id)
+    visits.move(db, visit, "consultation", doctor.user)
+    notify(db, visit.appointment.patient.user_id,
+           f"Token {visits.label(visit)}: {doctor.user.full_name} is ready for you")
+    security.audit(db, doctor.user, "visit.called", "visit", visit.id, request)
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/visits/{visit_id}/return")
+def send_back(visit_id: int, request: Request, doctor: Doctor = Depends(security.current_doctor),
+              db: Session = Depends(get_db)):
+    """The patient goes back to the waiting room, for example until a result is in."""
+    visit = own_arrival(db, doctor, visit_id)
+    visits.move(db, visit, "waiting", doctor.user)
+    security.audit(db, doctor.user, "visit.returned", "visit", visit.id, request)
+    db.commit()
+    return {"ok": True}
+
+
 def draft_for(db: Session, appointment_id: int) -> ConsultationDraft | None:
     return db.scalar(select(ConsultationDraft).where(ConsultationDraft.appointment_id == appointment_id))
 
@@ -138,7 +177,9 @@ def workspace(appointment_id: int, request: Request, doctor: Doctor = Depends(se
     appt = own_visit(db, doctor, appointment_id)
     security.audit(db, doctor.user, "patient.viewed", "patient", appt.patient_id, request)
     db.commit()
+    visit = visits.of_appointment(db, appt.id)
     return {"appointment": appointment_out(appt), "brief": brief.build(db, appt),
+            "observations": visits.observations(db, visit.id) if visit else [],
             "draft": draft_out(draft_for(db, appt.id)), "ai_blocker": ai_blocker(db, appt)}
 
 
@@ -222,8 +263,10 @@ def consult(appointment_id: int, body: schemas.ConsultationIn, request: Request,
         raise HTTPException(404, "Appointment not found")
     if appt.status != "booked":
         raise HTTPException(409, "This appointment is already closed")
-    # Fifteen minutes of grace allows a consultation that starts early.
-    if appt.starts_at > datetime.now(timezone.utc) + timedelta(minutes=15):
+    # Fifteen minutes of grace allows a consultation that starts early; a patient who has been called in is here.
+    visit = visits.of_appointment(db, appt.id)
+    called_in = visit is not None and visit.stage == "consultation"
+    if not called_in and appt.starts_at > datetime.now(timezone.utc) + timedelta(minutes=15):
         raise HTTPException(409, "A consultation cannot be recorded before the appointment time")
     draft = draft_for(db, appt.id)
     if draft and draft.origin == "ai" and not body.reviewed:
@@ -245,6 +288,8 @@ def consult(appointment_id: int, body: schemas.ConsultationIn, request: Request,
         db.add_all(MedicationReminder(prescription_id=prescription.id, patient_id=appt.patient_id, time_of_day=t)
                    for t in sorted(set(item.times)))
     appt.status = "completed"
+    if visit:
+        visits.close(db, visit, doctor.user)
     if draft:
         draft.notes, draft.patient_summary, draft.status = body.notes, body.patient_summary, "approved"
     notify(db, appt.patient.user_id, f"Your consultation summary from {doctor.user.full_name} is ready")

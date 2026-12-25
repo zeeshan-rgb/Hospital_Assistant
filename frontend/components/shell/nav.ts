@@ -18,8 +18,15 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/doctor/patients", label: "Patients", icon: Users },
     { href: "/doctor/schedule", label: "Schedule & profile", icon: Stethoscope },
   ],
-  receptionist: [{ href: "/receptionist", label: "Today", icon: CalendarDays }],
-  nurse: [{ href: "/nurse", label: "Home", icon: LayoutDashboard }],
+  receptionist: [
+    { href: "/receptionist", label: "Today", icon: CalendarDays },
+    { href: "/receptionist/register", label: "Register and walk-in", icon: Users },
+    { href: "/receptionist/board", label: "Waiting room", icon: ClipboardList },
+  ],
+  nurse: [
+    { href: "/nurse", label: "Intake", icon: ClipboardList },
+    { href: "/nurse/board", label: "Waiting room", icon: Users },
+  ],
   lab_technician: [{ href: "/lab_technician", label: "Home", icon: LayoutDashboard }],
   pharmacist: [{ href: "/pharmacist", label: "Home", icon: LayoutDashboard }],
   billing_officer: [{ href: "/billing_officer", label: "Home", icon: LayoutDashboard }],

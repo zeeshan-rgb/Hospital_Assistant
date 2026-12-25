@@ -39,6 +39,14 @@ export function useApi<T>(path: string | null) {
   return { data, error, reload };
 }
 
+/** Re-reads a queue while the tab is visible. Polled: a push channel is not justified for this volume. */
+export function useRefresh(reload: () => unknown, seconds = 10) {
+  useEffect(() => {
+    const timer = setInterval(() => { if (!document.hidden) void reload(); }, seconds * 1000);
+    return () => clearInterval(timer);
+  }, [reload, seconds]);
+}
+
 export const PAGE_SIZE = 25;
 
 /** One page of a server list. `filters` is extra query text such as "q=asha"; changing it returns to page 1. */

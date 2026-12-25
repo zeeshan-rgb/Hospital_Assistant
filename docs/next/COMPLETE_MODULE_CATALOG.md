@@ -5,12 +5,14 @@
 | Module | State | Effort | Note |
 | --- | --- | --- | --- |
 | Sign-in, sessions, password reset | Built | | |
-| Roles for 10 kinds of user | Built | | front desk and operations have screens; five are placeholders |
-| Patient registration, patient number, duplicate check | Plan | M | self-registration exists |
-| QR check-in, kiosk, queue token | Plan | M | |
-| Department and doctor queues, waiting-room board | Plan | M | |
+| Roles for 10 kinds of user | Built | | front desk, nurse and operations have screens; four are placeholders |
+| Patient registration, patient number, duplicate check | Built | | |
+| QR check-in, queue token | Built | | the desk scans or types the code |
+| Self-service kiosk | Later | S | |
+| Department and doctor queues, waiting-room board | Built | | polled, no waiting-time estimate |
 | Appointments | Built | | |
-| Nursing intake, vitals, notes, handover | Plan | M | |
+| Nursing intake, vitals, notes | Built | | |
+| Nursing handover | Later | S | |
 | Doctor workspace, drafts, approval | Built | | orders, referral, discharge to add |
 | Laboratory orders to verified report | Plan | L | |
 | Pharmacy stock, batches, dispensing | Plan | L | purchase orders later |

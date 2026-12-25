@@ -178,3 +178,53 @@ class DepartmentIn(BaseModel):
 
 class ActiveIn(BaseModel):
     is_active: bool
+
+
+class RegisterPatient(BaseModel):
+    """Front-desk registration. Email is optional: not everyone who walks in has one."""
+    full_name: str = Field(min_length=2, max_length=120)
+    phone: str = Field(max_length=20, pattern=r"^\+?[0-9 \-]{7,20}$")
+    date_of_birth: date | None = None
+    gender: str | None = Field(None, max_length=20)
+    email: EmailStr | None = None
+    confirm_new: bool = False  # set after the desk has looked at possible duplicates
+
+    @field_validator("date_of_birth")
+    @classmethod
+    def plausible_birth(cls, value: date | None) -> date | None:
+        return PatientProfile.plausible_birth(value)
+
+
+class CheckIn(BaseModel):
+    appointment_id: int | None = None
+    code: str | None = Field(None, max_length=40)
+
+    @model_validator(mode="after")
+    def one_of(self):
+        if (self.appointment_id is None) == (self.code is None):
+            raise ValueError("Give an appointment or a check-in code")
+        return self
+
+
+class WalkIn(BaseModel):
+    patient_id: int
+    doctor_id: int
+
+
+class ObservationIn(BaseModel):
+    """The limits only catch typing mistakes. They say nothing about what is normal."""
+    systolic: int | None = Field(None, ge=40, le=300)
+    diastolic: int | None = Field(None, ge=20, le=200)
+    pulse: int | None = Field(None, ge=20, le=300)
+    temperature_c: float | None = Field(None, ge=30, le=45)
+    spo2: int | None = Field(None, ge=40, le=100)
+    weight_kg: float | None = Field(None, ge=0.5, le=400)
+    height_cm: float | None = Field(None, ge=30, le=250)
+    note: str = Field("", max_length=500)
+    replaces_id: int | None = None
+
+    @model_validator(mode="after")
+    def something(self):
+        if not self.note.strip() and all(v is None for k, v in self if k not in ("note", "replaces_id")):
+            raise ValueError("Record at least one measurement or a note")
+        return self

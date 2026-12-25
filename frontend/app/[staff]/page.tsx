@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { FrontDesk } from "@/components/staff/FrontDesk";
+import { Intake } from "@/components/staff/Intake";
 import { Page } from "@/components/ui";
 
 // What each role will get, and does not have yet. Remove a line when its screens exist.
 const COMING: Record<string, [string, string]> = {
-  nurse: ["Nursing", "Patient intake, vital signs, nursing notes and handover."],
   lab_technician: ["Laboratory", "Test orders, samples, results and verification."],
   pharmacist: ["Pharmacy", "Stock, expiry and dispensing against a doctor's prescription."],
   billing_officer: ["Billing", "Itemized bills and insurance paperwork."],
@@ -15,6 +15,7 @@ export default async function StaffHome({ params }: { params: Promise<{ staff: s
   const { staff } = await params;
   if (staff === "operations_manager") redirect("/admin");
   if (staff === "receptionist") return <FrontDesk />;
+  if (staff === "nurse") return <Intake />;
   const [title, work] = COMING[staff] ?? ["Home", ""];
   return (
     <Page title={title}>

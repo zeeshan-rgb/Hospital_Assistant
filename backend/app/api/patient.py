@@ -22,8 +22,9 @@ from ..models import (
     Patient,
     Prescription,
     User,
+    Visit,
 )
-from ..services import fhir
+from ..services import fhir, visits
 from ..services.appointments import tz
 from .common import appointment_out, consultation_out, doctor_out, record_out
 
@@ -192,6 +193,10 @@ def export(request: Request, patient: Patient = Depends(security.current_patient
             {"role": m.role, "content": m.content} for m in db.scalars(
                 select(AIMessage).where(AIMessage.session_id == s.id).order_by(AIMessage.id))]} for s in sessions],
         "consents": consents(patient, db),
+        "visits": [{"date": v.day, "token": visits.label(v), "stage": v.stage,
+                    "observations": visits.observations(db, v.id)}
+                   for v in db.scalars(select(Visit).join(Visit.appointment)
+                                       .where(Appointment.patient_id == patient.id).order_by(Visit.id)).unique()],
     }
     security.audit(db, patient.user, "data.exported", "patient", patient.id, request)
     db.commit()

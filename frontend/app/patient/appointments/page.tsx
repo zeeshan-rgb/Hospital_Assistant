@@ -1,6 +1,7 @@
 "use client";
 import { useT } from "@/lib/i18n";
 import { Pager } from "@/components/Pager";
+import { CheckInCard } from "@/components/patient/CheckInCard";
 import { useEffect, useState } from "react";
 import { useFeedback } from "@/components/feedback";
 import { Badge, Empty, ErrorNote, Load, Note, Page } from "@/components/ui";
@@ -43,6 +44,7 @@ export default function Appointments() {
   return (
     <Page title="Appointments" hint="Times are shown in India Standard Time.">
       <ErrorNote message={error} />{done && <Note>{done}</Note>}
+      <CheckInCard />
       <section className="card space-y-3">
         <div className="flex items-center justify-between">
           <h2>{moving ? t("Move your appointment with {doctor}", { doctor: moving.doctor }) : t("Book an appointment")}</h2>

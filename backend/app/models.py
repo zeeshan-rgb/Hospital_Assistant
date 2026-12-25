@@ -244,3 +244,52 @@ class AuditLog(Base):
 
 
 Index("ix_consent_lookup", Consent.patient_id, Consent.doctor_id, Consent.purpose)
+
+
+class Visit(Base):
+    """One arrival at the hospital. Every visit belongs to an appointment; a walk-in gets one on arrival."""
+    __tablename__ = "visits"
+    __table_args__ = (
+        CheckConstraint("stage in ('checked_in','intake','waiting','consultation','done','left')",
+                        name="ck_visit_stage"),
+        UniqueConstraint("day", "department_id", "token", name="uq_visit_token"),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id", ondelete="CASCADE"), unique=True)
+    department_id: Mapped[int] = fk("departments.id")
+    day: Mapped[date] = mapped_column(Date)
+    token: Mapped[int]
+    stage: Mapped[str] = mapped_column(String(20))
+    checked_in_at: Mapped[datetime] = stamp()
+    appointment: Mapped[Appointment] = relationship(lazy="joined")
+    department: Mapped[Department] = relationship(lazy="joined")
+
+
+class VisitEvent(Base):
+    """Who moved a visit, and when. Rows are only ever added."""
+    __tablename__ = "visit_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    visit_id: Mapped[int] = fk("visits.id")
+    from_stage: Mapped[str] = mapped_column(String(20))
+    to_stage: Mapped[str] = mapped_column(String(20))
+    actor_id: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    at: Mapped[datetime] = stamp()
+
+
+class Observation(Base):
+    """What a nurse recorded. A correction is a new row that points at the one it replaces."""
+    __tablename__ = "observations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    visit_id: Mapped[int] = fk("visits.id")
+    author_id: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    replaces_id: Mapped[int | None] = mapped_column(ForeignKey("observations.id", ondelete="CASCADE"), unique=True)
+    systolic: Mapped[int | None]
+    diastolic: Mapped[int | None]
+    pulse: Mapped[int | None]
+    temperature_c: Mapped[float | None]
+    spo2: Mapped[int | None]
+    weight_kg: Mapped[float | None]
+    height_cm: Mapped[float | None]
+    note: Mapped[str] = mapped_column(String(500), default="")
+    created_at: Mapped[datetime] = stamp()
+    author: Mapped[User | None] = relationship(lazy="joined")

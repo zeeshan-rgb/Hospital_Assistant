@@ -26,4 +26,5 @@ export type Brief = {
   not_shared: string[];
 };
 export type Draft = { notes: string; patient_summary: string; origin: "template" | "ai" | "doctor"; status: "draft" | "approved"; updated_at: string; warning?: string };
-export type Workspace = { appointment: Appointment; brief: Brief; draft: Draft | null; ai_blocker: string };
+export type Observation = { id: number; systolic: number | null; diastolic: number | null; pulse: number | null; temperature_c: number | null; spo2: number | null; weight_kg: number | null; height_cm: number | null; note: string; author: string; at: string; replaces_id: number | null; replaced: boolean };
+export type Workspace = { observations: Observation[]; appointment: Appointment; brief: Brief; draft: Draft | null; ai_blocker: string };
