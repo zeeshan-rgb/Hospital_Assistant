@@ -100,6 +100,26 @@ outside the agent's scope and records the refusal. *AI governance* (admin) shows
 refusals, latency and tokens, the recent runs, patient ratings and the stored evaluation results. No question,
 answer or record text is stored in these figures.
 
+### Search by meaning
+
+The assistant matches a question to approved passages by shared words. With a small multilingual model on the
+machine it also matches by meaning. Download it once (about 0.22 GB, Apache-2.0), then restart:
+
+```powershell
+cd backend; ..\.venv\Scripts\python -m scripts.get_model
+```
+
+The application never downloads it by itself; without it, or with `SEMANTIC_SEARCH=false`, only words are
+matched. Compare the two with `python -m evaluation.run --retrieval`. Correct passage first, on 26-12-2026:
+
+| Questions | Words only | Words and meaning |
+| --- | --- | --- |
+| Used to choose the threshold (26 answerable) | 19 | 23 |
+| Unseen, reworded (22 answerable) | 2 | 11 |
+
+Both declined all 14 unanswerable questions in each set. The sets are small and written by the project, so read
+them as a comparison, not as an accuracy rate.
+
 ### A larger synthetic hospital
 
 Stop the app, then build a hospital with more doctors, patients and six weeks of visits. It has its own

@@ -231,7 +231,8 @@ class KnowledgeChunk(Base):
     page: Mapped[int]
     ordinal: Mapped[int]
     content: Mapped[str] = mapped_column(Text)
-    embedding = mapped_column(Vector(EMBEDDING_DIM))
+    embedding = mapped_column(Vector(EMBEDDING_DIM))  # by words
+    semantic = mapped_column(Vector(EMBEDDING_DIM))  # by meaning, if the model is there
     document: Mapped[KnowledgeDocument] = relationship(lazy="joined", overlaps="chunks")
 
 

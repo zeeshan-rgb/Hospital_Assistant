@@ -163,7 +163,7 @@ def explain(record_id: int, user: User = Depends(security.current_user), db: Ses
     record = readable(db, user, record_id)
     items = []
     for test in record.extracted.get("tests", [])[:40]:
-        found = retrieve(db, test["name"], limit=1)
+        found = retrieve(db, test["name"], limit=1, by_meaning=False)  # a test name must match by name
         items.append({"name": test["name"], "value": test["value"], "unit": test["unit"],
                       "reference_range": test["reference_range"], "confidence": test["confidence"],
                       "explanation": found[0].text if found else None,

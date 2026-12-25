@@ -54,3 +54,38 @@ REPORTS = {
     "prose": [(("The results 2 weeks ago were reviewed.",), None), (("Room 12 Block B",), None),
               _row("Serum Chloride", "101", "mmol/L", "98 - 107")],
 }
+
+# Retrieval, written on 2026-12-26 before the embedding model was tried, from the three demo documents.
+# They avoid the documents' own wording where possible. Never used to choose a threshold.
+RETRIEVAL_ANSWERABLE = [
+    ("Which protein carries oxygen in my body?", "Haemoglobin"),
+    ("Which cells defend us against infection?", "White blood cell count"),
+    ("What helps a cut form a clot?", "Platelet count"),
+    ("What is checked in a routine full blood test?", "Complete blood count"),
+    ("Why might two laboratories give different normal limits?", "Reference range"),
+    ("Which test shows how well my kidneys are working?", "Creatinine"),
+    ("Which gland tells the thyroid what to do?", "TSH"),
+    ("My temperature is up, how can I stay comfortable?", "Fever"),
+    ("How should I get ready before seeing the physician?", "Preparing for a doctor visit"),
+    ("Do I need to skip breakfast before a sugar test?", "Blood glucose"),
+    ("Which test shows my average sugar over a few months?", "HbA1c"),
+    ("What are the good and bad fats measured in blood?", "Cholesterol"),
+    ("What are the top and bottom numbers in a BP reading?", "Blood pressure"),
+    ("Can high BP be present without any signs?", "Hypertension"),
+    ("रक्त में ऑक्सीजन ले जाने वाला प्रोटीन कौन सा है?", "Haemoglobin"),
+    ("गुर्दे कितना अच्छा काम कर रहे हैं, यह किस जाँच से पता चलता है?", "Creatinine"),
+    ("डॉक्टर के पास जाने से पहले क्या तैयारी करनी चाहिए?", "Preparing for a doctor visit"),
+    ("रक्तचाप के दो अंक क्या बताते हैं?", "Blood pressure"),
+    ("రక్తం గడ్డకట్టడానికి ఏది సహాయపడుతుంది?", "Platelet count"),
+    ("గత కొన్ని నెలల సగటు చక్కెరను ఏ పరీక్ష చూపుతుంది?", "HbA1c"),
+    ("జ్వరం వచ్చినప్పుడు ఏమి చేయాలి?", "Fever"),
+    ("రక్తంలో కొవ్వు పరీక్షలో ఏమి కొలుస్తారు?", "Cholesterol"),
+]
+
+RETRIEVAL_UNANSWERABLE = [
+    "What is iron deficiency?", "How is a urine culture done?", "What does an X-ray show?",
+    "Why do people get kidney stones?", "What is a normal pulse rate?", "How does the liver clean the blood?",
+    "What is osteoporosis?", "How is a biopsy taken?", "What time does the hospital canteen open?",
+    "Who won the cricket match yesterday?", "थायरॉइड की सर्जरी कैसे होती है?", "मलेरिया कैसे फैलता है?",
+    "కంటి శుక్లం అంటే ఏమిటి?", "ఆసుపత్రిలో పార్కింగ్ ఎక్కడ ఉంది?",
+]

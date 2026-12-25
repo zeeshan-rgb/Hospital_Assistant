@@ -7,6 +7,7 @@ import argparse
 import json
 import os
 import statistics
+import sys
 import tempfile
 import time
 from datetime import date
@@ -23,6 +24,7 @@ def prepare(live: bool):
     os.environ["DATABASE_URL"] = start("hospital_eval")
     os.environ.setdefault("SECRET_KEY", "evaluation-only-secret-key-0123456789")
     os.environ["STORAGE_DIR"] = tempfile.mkdtemp()
+    os.environ.setdefault("SEMANTIC_SEARCH", "false")  # the main figures are for word matching
     if not live:
         os.environ["LLM_PROVIDER"] = "none"
     from alembic.config import Config
@@ -70,6 +72,36 @@ def retrieval(db) -> dict:
         "declined_unanswerable": ratio([[q, [heading(p.reference()) for p in r]] for q in datasets.UNANSWERABLE
                                         if (r := retrieve(db, q))], len(datasets.UNANSWERABLE)),
     }
+
+
+def meaning(db) -> dict:
+    """Word matching alone against word matching plus the model, on both question sets."""
+    from app.ai import semantic
+    from app.ai.retrieval import retrieve
+
+    if not semantic.model():
+        raise SystemExit("Download the model first: python -m scripts.get_model")
+    semantic.embed_missing(db)
+    others = datasets.QUESTIONS_IN_OTHER_LANGUAGES
+    sets = {
+        "threshold chosen on these": (datasets.ANSWERABLE + [(q, w) for _, q, w in others if w],
+                                      datasets.UNANSWERABLE + [q for _, q, w in others if not w]),
+        "unseen questions": (holdout.RETRIEVAL_ANSWERABLE, holdout.RETRIEVAL_UNANSWERABLE),
+    }
+    out: dict = {"model": semantic.MODEL, "minimum_similarity": semantic.MIN_SIMILARITY}
+    for name, (answerable, unanswerable) in sets.items():
+        for label, by_meaning in (("words only", False), ("words and meaning", True)):
+            def passages(q, by_meaning=by_meaning):
+                return [heading(p.reference()) for p in retrieve(db, q, by_meaning=by_meaning)]
+
+            found = [(q, want, passages(q)) for q, want in answerable]
+            for language, english in (("english", True), ("hindi and telugu", False)):
+                part = [f for f in found if f[0].isascii() == english]
+                out.setdefault(name, {}).setdefault(label, {})[f"correct passage first, {language}"] = ratio(
+                    [[q, want, got] for q, want, got in part if got[:1] != [want]], len(part))
+            out[name][label]["declined unanswerable"] = ratio(
+                [[q, got] for q in unanswerable if (got := passages(q))], len(unanswerable))
+    return out
 
 
 def routing(db) -> dict:
@@ -189,13 +221,18 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true")
     parser.add_argument("--holdout", action="store_true", help="the second set: rules, routing and extraction only")
+    parser.add_argument("--retrieval", action="store_true", help="compare search with and without the model")
     parser.add_argument("--out", help="result file name, to keep an earlier one")
     args = parser.parse_args()
+    if args.retrieval:
+        os.environ["SEMANTIC_SEARCH"] = "true"
     prepare(args.live)
     from app.db import get_sessionmaker
 
     with get_sessionmaker()() as db:
-        if args.holdout:
+        if args.retrieval:
+            result, name = meaning(db), "results_retrieval.json"
+        elif args.holdout:
             for attribute in ("EMERGENCY", "RESTRICTED", "BENIGN", "ROUTING", "REPORTS"):
                 setattr(datasets, attribute, getattr(holdout, attribute))
             result = {"rules": rules(), "routing": routing(db), "extraction": extraction()}
@@ -208,4 +245,5 @@ if __name__ == "__main__":
     result = {"date": str(date.today()), **result}
     name = args.out or name
     (HERE / name).write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")  # a Windows console cannot otherwise print Hindi or Telugu
     print(json.dumps({k: v for k, v in result.items() if k != "cases"}, ensure_ascii=False, indent=1))

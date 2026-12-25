@@ -9,6 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai.ingest import ingest_folder
+from app.ai.semantic import embed_missing
 from app.db import get_sessionmaker
 from app.models import Availability, Batch, Bed, Department, Doctor, Medicine, Patient, User, Ward
 from app.security import hash_password
@@ -92,6 +93,7 @@ def run() -> None:
         add_staff(db)
         add_stock(db)
         add_wards(db)
+        embed_missing(db)
         if db.scalar(select(User.id).where(User.email == "admin@demo.example.com")):
             return
         departments = [Department(name=n, description=d) for n, d in

@@ -16,7 +16,7 @@ Status: **Done** (tested), **Built** (not tested), **Partial**, **Open**.
 | OCR for scanned PDFs | Built | needs Tesseract; untested |
 | RAG answers with citations, abstention | Done (offline and Groq demo questions) | `app/ai` |
 | Approved medical knowledge sources | Open | demo text only |
-| Semantic embeddings | Open | lexical hashing today |
+| Semantic embeddings | Partial | local multilingual model beside word matching; half of reworded questions still missed |
 | Symptom guidance | Partial | API only, no screen; guidance text in English except emergencies |
 | Multilingual | Partial | assistant safety messages in 3 languages; answers need Groq; interface is English |
 | Voice input and read aloud | Built | browser speech APIs; untested |

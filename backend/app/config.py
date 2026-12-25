@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     trust_proxy: bool = False  # true only when every request arrives through the bundled web server
     session_minutes: int = 480
     storage_dir: Path = BACKEND_DIR / "storage"
+    semantic_search: bool = True  # used only if the model is on disk
+    model_dir: Path = BACKEND_DIR.parent / ".models"
     max_upload_mb: int = 10
     max_pdf_pages: int = 30
     hospital_timezone: str = "Asia/Kolkata"

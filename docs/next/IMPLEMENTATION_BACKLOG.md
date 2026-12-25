@@ -38,8 +38,9 @@ at a time, with no tax, discount or refund.
 D1-D2 are done (`backend/tests/test_twin.py`, `frontend/e2e/twin.spec.ts`). The engine is our own event loop
 (`backend/app/services/twin.py`), not SimPy, so nothing new had to be installed.
 
-C1 and C3 are done (`backend/tests/test_agents.py`, `frontend/e2e/governance.spec.ts`). C2 is **not** done: it
-needs an embedding model download that has not been approved.
+C1 and C3 are done (`backend/tests/test_agents.py`, `frontend/e2e/governance.spec.ts`). C2 is done
+(`backend/tests/test_semantic.py`, `backend/evaluation/results_retrieval.json`); half of the unseen reworded
+questions are still missed.
 
 B1-B4 are done (`backend/tests/test_visits.py`, `frontend/e2e/arrival.spec.ts`). Nursing handover, a kiosk
 and waiting-time estimates were not part of them and are not built.
@@ -70,4 +71,4 @@ Referral follow-up, certificates, incidents, equipment, operation theatre, blood
 
 ## Needed from the owner
 
-Deadline and team size; approved medical sources; permission to download an embedding model; a machine with Docker; Tesseract for OCR checks.
+Deadline and team size; approved medical sources; a machine with Docker; Tesseract for OCR checks.

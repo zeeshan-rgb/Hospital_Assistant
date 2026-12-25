@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from ..db import get_sessionmaker
 from ..models import KnowledgeChunk, KnowledgeDocument
+from . import semantic
 from .embeddings import embed
 
 FIELDS = ("title", "publisher", "source_url", "published_on", "version")
@@ -66,7 +67,8 @@ def ingest_file(db: Session, path: Path) -> int:
     for number, text in enumerate(pages, start=1):
         for piece in chunk(text):
             document.chunks.append(KnowledgeChunk(page=number, ordinal=len(document.chunks), content=piece,
-                                                  embedding=embed(f"{meta['title']} {piece}")))
+                                                  embedding=embed(f"{meta['title']} {piece}"),
+                                                  semantic=semantic.embed(piece)))
     db.add(document)
     return len(document.chunks)
 

@@ -13,4 +13,6 @@ pgvector>=0.3
 httpx>=0.27
 groq>=0.30
 tzdata
+fastembed>=0.10
+numpy>=1.26
 reportlab>=4.2

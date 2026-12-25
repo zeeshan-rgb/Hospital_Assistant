@@ -11,6 +11,7 @@ os.environ["DATABASE_URL"] = start("hospital_test")
 os.environ["SECRET_KEY"] = "test-only-secret-key-0123456789abcdef"
 os.environ["STORAGE_DIR"] = tempfile.mkdtemp()
 os.environ["LLM_PROVIDER"] = "none"
+os.environ["SEMANTIC_SEARCH"] = "false"  # tests must not depend on a downloaded model
 
 from alembic.config import Config  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

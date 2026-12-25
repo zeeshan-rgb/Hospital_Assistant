@@ -20,3 +20,6 @@ playwright-report/
 docs/screenshots/
 frontend/test-results/
 frontend/playwright-report/
+
+# Downloaded embedding model
+.models/

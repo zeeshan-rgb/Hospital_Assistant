@@ -24,7 +24,7 @@
 | Document comparison across dates, versions | Plan | M | |
 | AI assistant with sources and tools | Built | | |
 | Agent registry, traces, orchestrator | Built | M | |
-| Semantic retrieval | Plan | M | needs a model download |
+| Semantic retrieval | Built | M | model downloaded once with `scripts.get_model` |
 | Consultation scribe from synthetic transcript | Plan | M | |
 | Telehealth video | Plan | L | same-network demo |
 | Simulated device readings | Plan | M | trends and data gaps only |

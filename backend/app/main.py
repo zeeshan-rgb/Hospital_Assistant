@@ -1,6 +1,10 @@
+import threading
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
+from .ai import semantic
 from .ai.llm import get_llm
 from .api import (
     admin,
@@ -24,7 +28,15 @@ from .api import (
 )
 from .config import get_settings
 
-app = FastAPI(title="AI Hospital Assistant API", version="0.1.0",
+
+@asynccontextmanager
+async def startup(_: FastAPI):
+    # loading the search model takes several seconds; do it before the first question, without blocking
+    threading.Thread(target=semantic.model, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="AI Hospital Assistant API", version="0.1.0", lifespan=startup,
               docs_url="/api/docs", openapi_url="/api/openapi.json")
 
 
