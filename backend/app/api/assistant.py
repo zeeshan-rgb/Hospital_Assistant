@@ -3,7 +3,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from .. import schemas, security
-from ..ai import assistant, safety, tools
+from ..ai import agents, safety, tools
 from ..ai.llm import get_llm
 from ..db import get_db
 from ..models import AIMessage, AISession, Patient
@@ -65,8 +65,7 @@ def chat(session_id: int, body: schemas.ChatIn, request: Request,
          patient: Patient = Depends(security.current_patient), db: Session = Depends(get_db)):
     session = own(db, patient, session_id)
     asked = [m.content for m in messages(db, session_id) if m.role == "user"]
-    reply = assistant.answer(db, get_llm(), body.message, body.language, asked,
-                             act=lambda question: tools.run(db, patient, question))
+    reply = agents.respond(db, get_llm(), patient, body.message, body.language, asked)
     if reply["kind"] == "tool":
         security.audit(db, patient.user, f"assistant.tool.{reply['tool']}", "session", session_id, request)
     if not asked:

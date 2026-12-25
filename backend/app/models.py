@@ -465,3 +465,18 @@ class TwinRun(Base):
     engine: Mapped[str] = mapped_column(String(20))
     created_by: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
     created_at: Mapped[datetime] = stamp()
+
+
+class AgentRun(Base):
+    """One run of one agent. No question, answer or record text."""
+    __tablename__ = "agent_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    agent: Mapped[str] = mapped_column(String(20))
+    tool: Mapped[str | None] = mapped_column(String(30))
+    outcome: Mapped[str] = mapped_column(String(20))
+    latency_ms: Mapped[int] = mapped_column(default=0)
+    model: Mapped[str] = mapped_column(String(80), default="")
+    prompt_version: Mapped[str] = mapped_column(String(12), default="")
+    prompt_tokens: Mapped[int] = mapped_column(default=0)
+    completion_tokens: Mapped[int] = mapped_column(default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)

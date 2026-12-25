@@ -16,6 +16,7 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
 - A bed holds one patient (a database index). Bill prices come from the server, never from the request. A
   caregiver's grant is checked on every request, so expiry and withdrawal act at once; appointment reasons
   and clinical notes are never shared.
+- Assistant tools run only through a gateway that checks the agent's scope; agent run records hold no text.
 - Argon2 password hashing; HttpOnly, SameSite=Lax session cookie; logout and deactivation revoke sessions.
 - The local start takes `SECRET_KEY` from `.env`, or makes a random one for that run, and both servers listen
   on 127.0.0.1 only. To open the app to a network deliberately, change the `start` script in `frontend/package.json`.

@@ -1,6 +1,9 @@
 """Optional language-model providers. The rest of the app only sees `LLM`."""
 import json
 import logging
+from collections.abc import Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Protocol
 
 import groq
@@ -40,6 +43,20 @@ class LLMError(Exception):
     pass
 
 
+_usage: ContextVar[list | None] = ContextVar("llm_usage", default=None)
+
+
+@contextmanager
+def metered() -> Iterator[list]:
+    """Collects (prompt tokens, completion tokens) for each model reply inside the block."""
+    calls: list = []
+    token = _usage.set(calls)
+    try:
+        yield calls
+    finally:
+        _usage.reset(token)
+
+
 class LLM(Protocol):
     def to_english(self, text: str) -> str: ...
     def answer(self, question: str, passages: list, history: list[str], language: str) -> dict: ...
@@ -65,6 +82,9 @@ class GroqLLM:
         except groq.GroqError as exc:
             log.warning("LLM request failed: %s", type(exc).__name__)
             raise LLMError from exc
+        if (calls := _usage.get()) is not None:
+            used = getattr(response, "usage", None)
+            calls.append((used.prompt_tokens, used.completion_tokens) if used else (0, 0))
         choice = response.choices[0]
         if choice.finish_reason != "stop" or not choice.message.content:
             raise LLMError(choice.finish_reason)

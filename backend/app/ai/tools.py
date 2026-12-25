@@ -106,9 +106,15 @@ TOOLS = [
 ]
 
 
-def run(db: Session, patient: Patient, question: str) -> dict | None:
+def match(question: str) -> str | None:
     lowered = question.lower().replace("’", "'")
-    for tool in TOOLS:
-        if any(re.search(p, lowered) for p in tool.patterns):
-            return {**tool.run(db, patient, lowered), "tool": tool.name}
-    return None
+    return next((t.name for t in TOOLS if any(re.search(p, lowered) for p in t.patterns)), None)
+
+
+def run(db: Session, patient: Patient, question: str) -> dict | None:
+    """For evaluation and tests. The application runs tools through agents.call."""
+    name = match(question)
+    if not name:
+        return None
+    tool = next(t for t in TOOLS if t.name == name)
+    return {**tool.run(db, patient, question.lower()), "tool": name}

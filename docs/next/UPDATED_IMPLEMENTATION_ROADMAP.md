@@ -10,7 +10,7 @@ Each stage ends with all tests passing, documents updated, a commit and the owne
 | 3 | B5-B7 | **done**: orders, laboratory and pharmacy | 5, 7, 8 |
 | 4 | B8-B11 | **done**: beds, billing, caregivers, full journey | 9, 10 |
 | 5 | D1-D2 | **done**: hospital digital twin | 15 |
-| 6 | C1-C3 | agents, retrieval and governance | 13, 16 |
+| 6 | C1-C3 | agents and governance **done**; semantic retrieval (C2) waits for a model download | 13, 16 |
 | 7 | C4-C5, D3-D5 | scribe, documents, research, telehealth, devices | 11, 12, 14 |
 | 8 | evaluation, security, report | final demonstration | 17-19 |
 

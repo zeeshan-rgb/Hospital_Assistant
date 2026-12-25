@@ -92,6 +92,14 @@ registration, nursing, consultation, laboratory, pharmacy and beds. An experimen
 assumptions and seed, can be repeated and compared with another, shows which single change would matter most,
 and exports to CSV and PDF. It reads no patient records; its figures are simulated, not predictions.
 
+### Agents and governance
+
+The assistant is split into scoped agents with a rule-based orchestrator (`backend/app/ai/agents.py`): safety,
+appointments, records, medication, education and drafting. A tool runs only through a gateway that refuses one
+outside the agent's scope and records the refusal. *AI governance* (admin) shows each agent's scope, runs,
+refusals, latency and tokens, the recent runs, patient ratings and the stored evaluation results. No question,
+answer or record text is stored in these figures.
+
 ### A larger synthetic hospital
 
 Stop the app, then build a hospital with more doctors, patients and six weeks of visits. It has its own

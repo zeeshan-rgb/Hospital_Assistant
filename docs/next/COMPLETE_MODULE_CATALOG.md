@@ -23,14 +23,14 @@
 | Document extraction and review | Built | | OCR unverified |
 | Document comparison across dates, versions | Plan | M | |
 | AI assistant with sources and tools | Built | | |
-| Agent registry, traces, orchestrator | Plan | M | |
+| Agent registry, traces, orchestrator | Built | M | |
 | Semantic retrieval | Plan | M | needs a model download |
 | Consultation scribe from synthetic transcript | Plan | M | |
 | Telehealth video | Plan | L | same-network demo |
 | Simulated device readings | Plan | M | trends and data gaps only |
 | Single-session simulation | Built | | |
 | Hospital digital twin, saved experiments | Built | L | |
-| AI governance console | Plan | M | |
+| AI governance console | Built | M | |
 | Research and knowledge center | Plan | M | needs approved sources |
 | Operational analytics | Built | | |
 | FHIR export, audit log, consent | Built | | |

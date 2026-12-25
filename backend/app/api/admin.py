@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from .. import permissions, schemas, security
 from ..db import get_db
 from ..models import AIMessage, Appointment, AuditLog, Department, Doctor, MedicalRecord, User
-from ..services import analytics, simulation
+from ..services import analytics, governance, simulation
 from ..services.appointments import notify, tz
 from .paging import Page
 
@@ -138,6 +138,12 @@ def add_department(body: schemas.DepartmentIn, request: Request, admin: User = D
     security.audit(db, admin, "department.created", "department", department.id, request)
     db.commit()
     return {"id": department.id}
+
+
+@router.get("/governance")
+def ai_governance(db: Session = Depends(get_db)):
+    """Counts and timings only: no question, answer or record text."""
+    return governance.report(db)
 
 
 @router.get("/audit")

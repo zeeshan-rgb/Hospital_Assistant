@@ -56,12 +56,11 @@ Queue order is arrival or appointment time. Any priority is set by a named staff
 
 ## Orchestrator and agents
 
-`app/ai/assistant.py` already applies emergency and restriction rules first, then picks a tool by fixed patterns. The evolution formalises that:
+`app/ai/assistant.py` applies emergency and restriction rules first, then picks a tool by fixed patterns. `app/ai/agents.py` wraps that:
 
-- `AgentTask`: typed input, the signed-in user, the patient in scope.
 - An agent is a module with a declared list of tools and data scopes. It is not a separate process or model.
-- The orchestrator routes by fixed rules, runs at most a set number of steps, and applies a time limit. Agents do not call each other freely.
-- Every tool runs through the same permission and consent checks as the ordinary endpoint.
+- The orchestrator routes by fixed rules and runs one tool for each question. Model calls time out after 60 seconds. Agents do not call each other.
+- A tool runs only through `agents.call`, and reads only the signed-in patient's own rows.
 - `agent_runs` stores agent, tool, outcome, latency, model, prompt version and token counts. It stores no question or record text.
 - Anything that changes data stays a proposal the person confirms.
 

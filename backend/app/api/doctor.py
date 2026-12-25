@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import schemas, security
+from ..ai import agents
 from ..ai.llm import LLMError, get_llm
 from ..db import get_db
 from ..models import (
@@ -210,10 +211,13 @@ def start_draft(appointment_id: int, body: schemas.DraftRequest, request: Reques
         source = brief.material(summary, appt.patient.user.full_name)
         security.audit(db, doctor.user, "draft.ai_requested", "appointment", appt.id, request)
         db.commit()  # recorded even if the model then fails
-        try:
-            written = brief.ai_notes(summary, source, get_llm().draft(source))
-        except LLMError:
-            written = None
+        llm = get_llm()
+        with agents.observed(db, llm, "drafting", "draft") as run:
+            try:
+                written = brief.ai_notes(summary, source, llm.draft(source))
+                run.outcome = "answer" if written else "abstain"
+            except LLMError:
+                written = None
         if written:
             notes, origin = written, "ai"
         else:

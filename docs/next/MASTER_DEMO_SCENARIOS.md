@@ -18,7 +18,7 @@ Short path: steps 2, 4, 5, 6 and 7.
 
 ## B. Assistant and governance (about 10 minutes)
 
-Source-cited answer (today), refusal to guess (today), refusal to advise medicine (today), emergency message (today), booking with confirmation (today), then the agent trace, a blocked tool call and stored evaluation figures.
+Source-cited answer (today), refusal to guess (today), refusal to advise medicine (today), emergency message (today), booking with confirmation (today), then, in *AI governance*, the recent runs and stored evaluation figures (today). No screen can force a blocked tool call; show `backend/tests/test_agents.py`.
 
 ## C. Digital twin and research (about 10 minutes)
 
