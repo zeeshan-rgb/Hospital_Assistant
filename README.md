@@ -85,6 +85,13 @@ result as abnormal or calculates a dose.
 4. **Patient**: on *Profile & privacy*, share appointments, tests or bills with a caregiver for a set time.
 5. **Caregiver** (`caregiver@`): sees only what was shared, until it expires or is withdrawn.
 
+### Digital twin
+
+For the operations manager or admin, *Digital twin* simulates a hospital day as a chain of queues:
+registration, nursing, consultation, laboratory, pharmacy and beds. An experiment is saved with its
+assumptions and seed, can be repeated and compared with another, shows which single change would matter most,
+and exports to CSV and PDF. It reads no patient records; its figures are simulated, not predictions.
+
 ### A larger synthetic hospital
 
 Stop the app, then build a hospital with more doctors, patients and six weeks of visits. It has its own

@@ -453,3 +453,15 @@ class CareGrant(Base):
     created_at: Mapped[datetime] = stamp()
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class TwinRun(Base):
+    """A saved experiment on the simulated hospital, with everything needed to repeat it."""
+    __tablename__ = "twin_runs"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(120))
+    assumptions: Mapped[dict] = mapped_column(JSON)
+    results: Mapped[dict] = mapped_column(JSON)
+    engine: Mapped[str] = mapped_column(String(20))
+    created_by: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    created_at: Mapped[datetime] = stamp()

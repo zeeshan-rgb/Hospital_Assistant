@@ -75,7 +75,7 @@ Current retrieval hashes words and characters into 384 numbers. It matches wordi
 
 Extend the seeded simulation from one outpatient session to a network of queues (registration, nursing, consultation, laboratory, pharmacy, beds) with shared staff and capacity.
 
-- Engine: SimPy, chosen because the current hand-written loop only handles one queue.
+- Engine: a small event loop of our own (`services/twin.py`); it needs no new dependency.
 - Scenarios and results are saved, with seed, assumptions and engine version.
 - Output: waiting, throughput, queue length, utilization, occupancy, bottleneck, with percentile ranges and a one-at-a-time sensitivity table.
 - Every screen and export says "simulated".

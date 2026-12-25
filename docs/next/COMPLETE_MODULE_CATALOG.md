@@ -29,7 +29,7 @@
 | Telehealth video | Plan | L | same-network demo |
 | Simulated device readings | Plan | M | trends and data gaps only |
 | Single-session simulation | Built | | |
-| Hospital digital twin, saved experiments | Plan | L | |
+| Hospital digital twin, saved experiments | Built | L | |
 | AI governance console | Plan | M | |
 | Research and knowledge center | Plan | M | needs approved sources |
 | Operational analytics | Built | | |

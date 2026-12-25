@@ -8,7 +8,7 @@ const ROLES = {
   public: { email: "", pages: ["/", "/login", "/register"] },
   patient: { email: "patient@demo.example.com", pages: ["/patient", "/patient/assistant", "/patient/appointments", "/patient/records", "/patient/profile", "/patient/timeline", "/patient/prepare", "/patient/care"] },
   doctor: { email: "asha@demo.example.com", pages: ["/doctor", "/doctor/patients", "/doctor/schedule"] },
-  admin: { email: "admin@demo.example.com", pages: ["/admin", "/admin/careflow", "/admin/careflow/method", "/admin/users", "/admin/departments", "/admin/audit"] },
+  admin: { email: "admin@demo.example.com", pages: ["/admin", "/admin/careflow", "/admin/careflow/method", "/admin/twin", "/admin/users", "/admin/departments", "/admin/audit"] },
   receptionist: { email: "reception@demo.example.com", pages: ["/receptionist", "/receptionist/register", "/receptionist/board"] },
   nurse: { email: "nurse@demo.example.com", pages: ["/nurse", "/nurse/ward", "/nurse/board"] },
   laboratory: { email: "lab@demo.example.com", pages: ["/lab_technician"] },

@@ -280,3 +280,31 @@ class CareGrantIn(BaseModel):
     email: EmailStr
     scopes: list[Literal["appointments", "care", "bills"]] = Field(min_length=1, max_length=3)
     days: int = Field(ge=1, le=365)
+
+
+class TwinAssumptions(BaseModel):
+    """Invented inputs. The limits keep one experiment to a few seconds of work."""
+    hours: int = Field(8, ge=1, le=12)
+    arrivals_per_hour: float = Field(12, ge=1, le=60)
+    clerks: int = Field(2, ge=1, le=20)
+    nurses: int = Field(2, ge=1, le=20)
+    doctors: int = Field(3, ge=1, le=30)
+    technicians: int = Field(1, ge=1, le=20)
+    pharmacists: int = Field(1, ge=1, le=20)
+    beds: int = Field(6, ge=1, le=200)
+    register_minutes: float = Field(5, gt=0, le=120)
+    intake_minutes: float = Field(8, gt=0, le=120)
+    consult_minutes: float = Field(12, gt=0, le=120)
+    lab_minutes: float = Field(15, gt=0, le=240)
+    pharmacy_minutes: float = Field(5, gt=0, le=120)
+    bed_hours: float = Field(24, gt=0, le=240)
+    lab_share: float = Field(0.3, ge=0, le=1)
+    pharmacy_share: float = Field(0.6, ge=0, le=1)
+    admit_share: float = Field(0.05, ge=0, le=1)
+    runs: int = Field(20, ge=5, le=50)
+    seed: int = Field(1, ge=0, le=1_000_000)
+
+
+class TwinIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    assumptions: TwinAssumptions = Field(default_factory=TwinAssumptions)

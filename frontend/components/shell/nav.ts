@@ -36,10 +36,12 @@ export const NAV: Record<Role, NavItem[]> = {
   operations_manager: [
     { href: "/admin", label: "Intelligence Center", icon: Activity },
     { href: "/admin/careflow", label: "CareFlow Lab", icon: FlaskConical },
+    { href: "/admin/twin", label: "Digital twin", icon: Building2 },
   ],
   admin: [
     { href: "/admin", label: "Intelligence Center", icon: Activity },
     { href: "/admin/careflow", label: "CareFlow Lab", icon: FlaskConical },
+    { href: "/admin/twin", label: "Digital twin", icon: Building2 },
     { href: "/admin/users", label: "Users", icon: Users },
     { href: "/admin/departments", label: "Departments", icon: Building2 },
     { href: "/admin/audit", label: "Audit log", icon: ScrollText },

@@ -35,6 +35,9 @@ visit; admission and bed discharge belong to B9. Purchase orders and returns are
 B8-B11 are done (`backend/tests/test_wards_billing.py`, `frontend/e2e/care.spec.ts`). Billing covers one visit
 at a time, with no tax, discount or refund.
 
+D1-D2 are done (`backend/tests/test_twin.py`, `frontend/e2e/twin.spec.ts`). The engine is our own event loop
+(`backend/app/services/twin.py`), not SimPy, so nothing new had to be installed.
+
 B1-B4 are done (`backend/tests/test_visits.py`, `frontend/e2e/arrival.spec.ts`). Nursing handover, a kiosk
 and waiting-time estimates were not part of them and are not built.
 

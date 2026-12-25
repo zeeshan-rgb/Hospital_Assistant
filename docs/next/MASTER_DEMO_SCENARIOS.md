@@ -22,7 +22,7 @@ Source-cited answer (today), refusal to guess (today), refusal to advise medicin
 
 ## C. Digital twin and research (about 10 minutes)
 
-Compare two one-session scenarios (today), then the whole-hospital baseline, remove a laboratory technician, compare, show sensitivity and export the report.
+Compare two one-session scenarios (today), then the whole-hospital baseline, add a laboratory technician, compare, show sensitivity and export the report (today).
 
 ## Reset
 

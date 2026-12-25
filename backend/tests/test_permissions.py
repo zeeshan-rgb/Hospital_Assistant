@@ -21,6 +21,8 @@ def allowed(method: str, path: str) -> set[str]:
         return {"patient", "doctor"}  # reading a record; changing one is for its owner
     if path in ("/api/admin/stats", "/api/admin/analytics", "/api/admin/careflow/simulate"):
         return {"admin", "operations_manager"}
+    if path.startswith("/api/admin/twin"):
+        return {"admin", "operations_manager"}
     if path.startswith("/api/admin/"):
         return {"admin"}
     if path.startswith("/api/doctor/"):  # "/api/doctors" is the public directory below
@@ -77,7 +79,7 @@ def test_role_is_refused_everything_it_was_not_given(role, patient, doctor_id):
             continue
         url = path
         for name in ("appointment_id", "patient_id", "record_id", "session_id", "message_id", "consent_id",
-                     "doctor_id", "user_id", "visit_id", "order_id", "admission_id", "invoice_id", "line_id", "grant_id", "number", "index"):
+                     "doctor_id", "user_id", "visit_id", "order_id", "admission_id", "invoice_id", "line_id", "grant_id", "run_id", "number", "index"):
             url = url.replace("{" + name + "}", "1")
         response = caller.request(method, url, json={}, params={"q": "haemoglobin"} if url.endswith("/search") else None)
         # a record is "not found" rather than "forbidden", so that ids cannot be probed
