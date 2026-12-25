@@ -1,7 +1,19 @@
 from datetime import date, datetime, time, timezone
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, Index, String, Text, Time, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    String,
+    Text,
+    Time,
+    UniqueConstraint,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
@@ -371,3 +383,73 @@ class Dispensation(Base):
     pharmacist_id: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
     at: Mapped[datetime] = stamp()
     batch: Mapped[Batch] = relationship(lazy="joined")
+
+
+class Ward(Base):
+    __tablename__ = "wards"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(80), unique=True)
+    daily_rate: Mapped[int]  # whole rupees, invented
+
+
+class Bed(Base):
+    __tablename__ = "beds"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    ward_id: Mapped[int] = fk("wards.id")
+    label: Mapped[str] = mapped_column(String(20), unique=True)
+    ward: Mapped[Ward] = relationship(lazy="joined")
+
+
+class Admission(Base):
+    """An open admission holds a bed. The database itself refuses a second occupant or a second bed."""
+    __tablename__ = "admissions"
+    __table_args__ = (
+        Index("uq_bed_occupied", "bed_id", unique=True, postgresql_where=text("discharged_at is null")),
+        Index("uq_patient_admitted", "patient_id", unique=True, postgresql_where=text("discharged_at is null")),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id", ondelete="CASCADE"), unique=True)
+    patient_id: Mapped[int] = fk("patients.id")
+    bed_id: Mapped[int] = fk("beds.id", ondelete="RESTRICT")
+    admitted_at: Mapped[datetime] = stamp()
+    discharged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    appointment: Mapped[Appointment] = relationship(lazy="joined")
+    bed: Mapped[Bed] = relationship(lazy="joined")
+
+
+class Invoice(Base):
+    __tablename__ = "invoices"
+    __table_args__ = (CheckConstraint("status in ('draft','issued','paid')", name="ck_invoice_status"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id", ondelete="CASCADE"), unique=True)
+    status: Mapped[str] = mapped_column(String(10), default="draft")
+    created_at: Mapped[datetime] = stamp()
+    issued_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    appointment: Mapped[Appointment] = relationship(lazy="joined")
+    lines: Mapped[list["InvoiceLine"]] = relationship(lazy="selectin", order_by="InvoiceLine.id",
+                                                      cascade="all, delete-orphan")
+
+
+class InvoiceLine(Base):
+    __tablename__ = "invoice_lines"
+    __table_args__ = (CheckConstraint("quantity > 0 and unit_price >= 0", name="ck_line_amounts"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    invoice_id: Mapped[int] = fk("invoices.id")
+    source: Mapped[str] = mapped_column(String(40))  # the event it came from, or "manual"
+    code: Mapped[str] = mapped_column(String(40))
+    description: Mapped[str] = mapped_column(String(200))
+    quantity: Mapped[int]
+    unit_price: Mapped[int]
+
+
+class CareGrant(Base):
+    """What a patient lets one family member or carer see, and until when."""
+    __tablename__ = "care_grants"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = fk("patients.id")
+    caregiver_id: Mapped[int] = fk("users.id")
+    scopes: Mapped[list] = mapped_column(JSON)
+    created_at: Mapped[datetime] = stamp()
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

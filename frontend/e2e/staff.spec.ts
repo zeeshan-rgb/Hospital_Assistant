@@ -28,7 +28,6 @@ test("each staff role reaches its own workspace and nothing else", async ({ brow
     const page = await open(`${email}@demo.example.com`);
     await expect(page).toHaveURL(new RegExp(`/${path}$`));
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
-    await expect(page.getByText("Not built yet")).toBeVisible();
   }
 
   const ops = await open("operations@demo.example.com");

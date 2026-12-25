@@ -3,6 +3,7 @@ import { Lang, setLanguage, useT } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { useFeedback } from "@/components/feedback";
+import { Caregivers } from "@/components/patient/Caregivers";
 import { Empty, ErrorNote, Load, Note, Page } from "@/components/ui";
 import { api, useApi, when } from "@/lib/api";
 import { saveFile } from "@/lib/download";
@@ -94,6 +95,7 @@ export default function ProfilePage() {
           ))}</ul>
         )}</Load>
       </section>
+      <Caregivers />
       <section className="card flex flex-wrap gap-2">
         <button className="btn-light" onClick={exportData}>{t("Download my data")}</button>
         <button className="btn-light" onClick={exportFhir}>{t("Download in FHIR format")}</button>

@@ -181,6 +181,7 @@ def workspace(appointment_id: int, request: Request, doctor: Doctor = Depends(se
     return {"appointment": appointment_out(appt), "brief": brief.build(db, appt),
             "observations": visits.observations(db, visit.id) if visit else [],
             "orders": care.orders(db, appt.patient_id, doctor.id),
+            "admission": care.admission(db, appt.id),
             "referrals": care.referrals(db, appt.patient_id, doctor.id),
             "discharge": next(iter(care.discharges(db, appt.patient_id, appointment_id=appt.id)), None),
             "draft": draft_out(draft_for(db, appt.id)), "ai_blocker": ai_blocker(db, appt)}

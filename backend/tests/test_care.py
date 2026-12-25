@@ -58,7 +58,7 @@ def test_a_patient_sees_only_verified_results(visit, doctor, patient, lab):
     assert doctor.post(f"{base}/orders", json={"test_code": "glucose"}).status_code == 409
     assert doctor.post(f"{base}/orders", json={"test_code": "nope"}).status_code == 422
     url = f"/api/lab/orders/{order}"
-    values = {"values": {"Fasting glucose": "96"}}
+    values = {"values": {"Fasting glucose": "held-back"}}
     assert lab.post(url + "/results", json=values).status_code == 409  # no sample yet
     assert lab.post(url + "/verify").status_code == 409
     assert lab.post(url + "/collect").json()["sample_code"].startswith("S-")
@@ -69,7 +69,7 @@ def test_a_patient_sees_only_verified_results(visit, doctor, patient, lab):
     for seen in (patient.get("/api/care").json()["orders"][0],
                  doctor.get(f"{base}/workspace").json()["orders"][0],
                  patient.get("/api/export").json()["care"]["orders"][0]):
-        assert seen["status"] == "entered" and seen["results"] == [] and "96" not in str(seen)
+        assert seen["status"] == "entered" and seen["results"] == [] and "held-back" not in str(seen)
     assert lab.post(url + "/return").status_code == 200
     assert lab.post(url + "/results", json={"values": {"Fasting glucose": "99"}}).status_code == 200
     assert lab.post(url + "/verify").status_code == 200

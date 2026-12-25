@@ -26,12 +26,13 @@ export const NAV: Record<Role, NavItem[]> = {
   ],
   nurse: [
     { href: "/nurse", label: "Intake", icon: ClipboardList },
+    { href: "/nurse/ward", label: "Wards", icon: Building2 },
     { href: "/nurse/board", label: "Waiting room", icon: Users },
   ],
   lab_technician: [{ href: "/lab_technician", label: "Laboratory", icon: FlaskConical }],
   pharmacist: [{ href: "/pharmacist", label: "Pharmacy", icon: ClipboardList }],
-  billing_officer: [{ href: "/billing_officer", label: "Home", icon: LayoutDashboard }],
-  caregiver: [{ href: "/caregiver", label: "Home", icon: LayoutDashboard }],
+  billing_officer: [{ href: "/billing_officer", label: "Billing", icon: FileText }],
+  caregiver: [{ href: "/caregiver", label: "Family care", icon: Users }],
   operations_manager: [
     { href: "/admin", label: "Intelligence Center", icon: Activity },
     { href: "/admin/careflow", label: "CareFlow Lab", icon: FlaskConical },

@@ -32,4 +32,6 @@ export type LabOrder = { id: number; appointment_id: number; test: string; note:
 export type Referral = { id: number; department: string; reason: string; created_at: string; doctor: string };
 export type Discharge = { id: number; summary: string; advice: string; created_at: string; doctor: string };
 export type Care = { orders: LabOrder[]; referrals: Referral[]; discharges: Discharge[]; dispensed: { id: number; medication: string; given: string; quantity: number; unit: string; at: string }[] };
-export type Workspace = { orders: LabOrder[]; referrals: Referral[]; discharge: Discharge | null; observations: Observation[]; appointment: Appointment; brief: Brief; draft: Draft | null; ai_blocker: string };
+export type Stay = { id: number; ward: string; bed: string; admitted_at: string; discharged_at: string | null };
+export type Bill = { id: number; status: string; visit: string; doctor: string; total: number; lines: { id: number; description: string; quantity: number; unit_price: number; amount: number; manual: boolean; duplicate: boolean }[] };
+export type Workspace = { admission: Stay | null; orders: LabOrder[]; referrals: Referral[]; discharge: Discharge | null; observations: Observation[]; appointment: Appointment; brief: Brief; draft: Draft | null; ai_blocker: string };

@@ -7,8 +7,10 @@ from .api import (
     appointments,
     assistant,
     auth,
+    billing,
     directory,
     doctor,
+    family,
     laboratory,
     nursing,
     orders,
@@ -17,6 +19,7 @@ from .api import (
     queue,
     reception,
     records,
+    wards,
 )
 from .config import get_settings
 
@@ -43,7 +46,7 @@ async def protect(request: Request, call_next):
 
 
 for module in (auth, directory, appointments, records, assistant, patient, doctor, admin, reception, nursing, queue,
-               orders, laboratory, pharmacy):
+               orders, laboratory, pharmacy, wards, billing, family):
     app.include_router(module.router, prefix="/api")
 app.include_router(admin.operations, prefix="/api")
 

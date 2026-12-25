@@ -49,8 +49,7 @@ Password for all: `Demo-Pass-2026!`
 | Operations manager | operations@demo.example.com |
 | Nurse, lab, pharmacy, billing, caregiver | nurse@, lab@, pharmacy@, billing@, caregiver@demo.example.com |
 
-The billing and caregiver portals are placeholders for now: they sign in,
-but their work screens are not built. An administrator adds more staff on the Users page. Set `FEATURES`
+An administrator adds more staff on the Users page. Set `FEATURES`
 in `.env` to switch departments off.
 
 ### A patient's arrival
@@ -76,6 +75,15 @@ Not built: a self-service kiosk, waiting-time estimates, and arrivals in the gen
 
 The test list and reference ranges are invented demonstration values, and the stock is invented. Nothing marks a
 result as abnormal or calculates a dose.
+
+### Beds, bills and caregivers
+
+1. **Doctor**: admit from the *Orders* tab; after signing the discharge summary, *Discharge from bed*.
+2. **Nurse**: *Wards* shows every bed and moves a patient.
+3. **Billing** (`billing@`): *Make bill* collects the consultation, verified tests, dispensed medicines and bed
+   days. Prices are invented and set in `backend/app/services/billing.py`; no money moves.
+4. **Patient**: on *Profile & privacy*, share appointments, tests or bills with a caregiver for a set time.
+5. **Caregiver** (`caregiver@`): sees only what was shared, until it expires or is withdrawn.
 
 ### A larger synthetic hospital
 

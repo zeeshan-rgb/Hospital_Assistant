@@ -11,8 +11,8 @@ These describe the target. Only steps marked (today) work now. All data is synth
 5. Laboratory registers the sample, enters and verifies the result (today).
 6. Patient reads the report and asks what a term means (today).
 7. Pharmacist dispenses the prescription (today).
-8. Billing produces the account; doctor approves discharge.
-9. Caregiver sees what the patient shared; operations sees the visit in the figures.
+8. Billing produces the account; doctor approves discharge (today).
+9. Caregiver sees what the patient shared; operations sees the visit in the figures (today).
 
 Short path: steps 2, 4, 5, 6 and 7.
 

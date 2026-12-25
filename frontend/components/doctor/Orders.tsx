@@ -1,5 +1,6 @@
 "use client";
 import { FormEvent } from "react";
+import { Admission } from "@/components/doctor/Admission";
 import { useFeedback } from "@/components/feedback";
 import { Results } from "@/components/patient/Results";
 import { Badge, Empty } from "@/components/ui";
@@ -56,6 +57,7 @@ export function Orders({ space, onSaved }: { space: Workspace; onSaved: () => Pr
         </form>
         {space.referrals.map((r) => <p key={r.id} className="border-t border-line pt-2 text-sm"><b>{r.department}</b> · {r.reason}<span className="muted block">{when(r.created_at)}</span></p>)}
       </section>
+      <Admission space={space} onSaved={onSaved} />
       <section className="card space-y-3" aria-label="Discharge summary">
         <h2>Discharge summary</h2>
         {space.discharge ? (

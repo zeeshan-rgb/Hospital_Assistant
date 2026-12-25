@@ -5,7 +5,7 @@
 | Module | State | Effort | Note |
 | --- | --- | --- | --- |
 | Sign-in, sessions, password reset | Built | | |
-| Roles for 10 kinds of user | Built | | billing and caregiver portals are placeholders |
+| Roles for 10 kinds of user | Built | | every role has screens |
 | Patient registration, patient number, duplicate check | Built | | |
 | QR check-in, queue token | Built | | the desk scans or types the code |
 | Self-service kiosk | Later | S | |
@@ -17,9 +17,9 @@
 | Laboratory orders to verified report | Built | | five demonstration tests |
 | Pharmacy stock, batches, dispensing | Built | | |
 | Purchase orders, returns | Later | S | |
-| Billing, invoices, claim checklist | Plan | M | no approval decisions, no real payments |
-| Wards, beds, admission, transfer, discharge | Plan | M | |
-| Caregiver access | Plan | M | |
+| Billing, invoices, claim checklist | Built | M | no approval decisions, no real payments |
+| Wards, beds, admission, transfer, discharge | Built | M | |
+| Caregiver access | Built | M | |
 | Document extraction and review | Built | | OCR unverified |
 | Document comparison across dates, versions | Plan | M | |
 | AI assistant with sources and tools | Built | | |

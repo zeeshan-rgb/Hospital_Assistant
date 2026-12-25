@@ -6,7 +6,7 @@ invented demonstration values, printed beside a result; nothing marks a result a
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..models import Appointment, Consultation, Discharge, Dispensation, LabOrder, Prescription, Referral
+from ..models import Admission, Appointment, Consultation, Discharge, Dispensation, LabOrder, Prescription, Referral
 
 # code -> (name, [(measure, unit, reference range)])
 TESTS: dict[str, tuple[str, list[tuple[str, str, str]]]] = {
@@ -67,6 +67,21 @@ def prescriptions_of(patient_id: int):
     return (select(Prescription.id).join(Consultation, Consultation.id == Prescription.consultation_id)
             .join(Appointment, Appointment.id == Consultation.appointment_id)
             .where(Appointment.patient_id == patient_id))
+
+
+def admission_out(a: Admission) -> dict:
+    return {"id": a.id, "ward": a.bed.ward.name, "bed": a.bed.label, "admitted_at": a.admitted_at,
+            "discharged_at": a.discharged_at}
+
+
+def admission(db: Session, appointment_id: int) -> dict | None:
+    row = db.scalars(select(Admission).where(Admission.appointment_id == appointment_id)).unique().one_or_none()
+    return admission_out(row) if row else None
+
+
+def admissions_of(db: Session, patient_id: int) -> list[dict]:
+    return [admission_out(a) for a in db.scalars(
+        select(Admission).where(Admission.patient_id == patient_id).order_by(Admission.id.desc())).unique()]
 
 
 def summary(db: Session, patient_id: int) -> dict:

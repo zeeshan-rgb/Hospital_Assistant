@@ -26,6 +26,9 @@ PERMISSIONS: dict[str, set[str]] = {
     "queue.board": {"receptionist", "nurse"},
     "lab.work": {"lab_technician"},
     "pharmacy.work": {"pharmacist"},
+    "ward.view": {"nurse"},
+    "billing.work": {"billing_officer"},
+    "family.view": {"caregiver"},
     "operations.view": {"operations_manager", "admin"},
     "admin.manage": {"admin"},
 }

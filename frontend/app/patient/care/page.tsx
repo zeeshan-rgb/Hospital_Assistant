@@ -1,13 +1,15 @@
 "use client";
+import { BillLines } from "@/components/patient/BillLines";
 import { Results } from "@/components/patient/Results";
 import { Badge, Empty, Load, Page } from "@/components/ui";
 import { useApi, when } from "@/lib/api";
 import { useT } from "@/lib/i18n";
-import type { Care } from "@/lib/types";
+import type { Bill, Care } from "@/lib/types";
 
 export default function TestsAndCare() {
   const t = useT();
   const care = useApi<Care>("/care");
+  const bills = useApi<Bill[]>("/bills");
   return (
     <Page title="Tests and care" hint="Results appear here after the laboratory has checked them. Only your doctor can interpret them.">
       <Load {...care}>{(c) => (<>
@@ -43,6 +45,12 @@ export default function TestsAndCare() {
           ))}
         </section>
       </>)}</Load>
+      <section className="card space-y-3" aria-label={t("Bills")}>
+        <h2>{t("Bills")}</h2>
+        <Load {...bills}>{(rows) => rows.length === 0 ? <Empty>None yet.</Empty> : rows.map((b) => (
+          <div key={b.id} className="border-t border-line pt-3"><p className="muted">{b.doctor} · {when(b.visit)} <Badge value={b.status} /></p><BillLines bill={b} /></div>
+        ))}</Load>
+      </section>
     </Page>
   );
 }

@@ -10,9 +10,11 @@ const ROLES = {
   doctor: { email: "asha@demo.example.com", pages: ["/doctor", "/doctor/patients", "/doctor/schedule"] },
   admin: { email: "admin@demo.example.com", pages: ["/admin", "/admin/careflow", "/admin/careflow/method", "/admin/users", "/admin/departments", "/admin/audit"] },
   receptionist: { email: "reception@demo.example.com", pages: ["/receptionist", "/receptionist/register", "/receptionist/board"] },
-  nurse: { email: "nurse@demo.example.com", pages: ["/nurse", "/nurse/board"] },
+  nurse: { email: "nurse@demo.example.com", pages: ["/nurse", "/nurse/ward", "/nurse/board"] },
   laboratory: { email: "lab@demo.example.com", pages: ["/lab_technician"] },
   pharmacy: { email: "pharmacy@demo.example.com", pages: ["/pharmacist"] },
+  billing: { email: "billing@demo.example.com", pages: ["/billing_officer"] },
+  caregiver: { email: "caregiver@demo.example.com", pages: ["/caregiver"] },
   operations: { email: "operations@demo.example.com", pages: ["/admin", "/admin/careflow"] },
 };
 

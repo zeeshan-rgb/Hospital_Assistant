@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.ingest import ingest_folder
 from app.db import get_sessionmaker
-from app.models import Availability, Batch, Department, Doctor, Medicine, Patient, User
+from app.models import Availability, Batch, Bed, Department, Doctor, Medicine, Patient, User, Ward
 from app.security import hash_password
 
 STAFF = [("reception@demo.example.com", "Demo Receptionist", "receptionist"),
@@ -74,12 +74,24 @@ def add_stock(db: Session) -> None:
     db.commit()
 
 
+def add_wards(db: Session) -> None:
+    if db.scalar(select(Ward.id).limit(1)):
+        return
+    for name, prefix, rate, count in [("General ward", "G", 1500, 6), ("Cardiac ward", "C", 4000, 3)]:
+        ward = Ward(name=name, daily_rate=rate)
+        db.add(ward)
+        db.flush()
+        db.add_all(Bed(ward_id=ward.id, label=f"{prefix}-{i}") for i in range(1, count + 1))
+    db.commit()
+
+
 def run() -> None:
     sample_report(ROOT / "data" / "synthetic_seed_data" / "sample_lab_report.pdf")
     with get_sessionmaker()() as db:
         ingest_folder(db, ROOT / "knowledge_base" / "documents")
         add_staff(db)
         add_stock(db)
+        add_wards(db)
         if db.scalar(select(User.id).where(User.email == "admin@demo.example.com")):
             return
         departments = [Department(name=n, description=d) for n, d in

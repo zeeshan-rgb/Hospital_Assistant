@@ -10,14 +10,19 @@ async function open(browser: import("@playwright/test").Browser, email: string):
   return page;
 }
 
-test("a test is ordered and verified, a medicine dispensed and a discharge summary signed", async ({ browser }) => {
+test("one patient from registration through tests, pharmacy, a bed, discharge and the bill", async ({ browser }) => {
   test.setTimeout(240_000);
   const headers = { "x-requested-with": "hospital-app" };
   const value = String(70 + (Date.now() % 30));
 
-  // the patient arrives as a walk-in, which gives the doctor a visit that can be recorded now
+  // a new patient registers, then arrives as a walk-in, which gives the doctor a visit that can be recorded now
+  const name = `Journey ${Date.now()}`;
+  const email = `journey.${Date.now()}@demo.example.com`;
+  const patientPage = await (await browser.newContext()).newPage();
+  const registered = await patientPage.request.post("/api/auth/register", { headers, data: { email, password: "Demo-Pass-2026!", full_name: name, accept_privacy: true } });
+  expect(registered.ok()).toBeTruthy();
   const desk = await open(browser, "reception@demo.example.com");
-  const [patient] = await (await desk.request.get("/api/reception/patients?q=Demo%20Patient")).json();
+  const [patient] = await (await desk.request.get(`/api/reception/patients?q=${encodeURIComponent(name)}`)).json();
   const doctors = await (await desk.request.get("/api/doctors")).json() as { id: number; name: string }[];
   const arrival = await desk.request.post("/api/reception/walk-ins", { headers, data: { patient_id: patient.id, doctor_id: doctors.find((d) => d.name === "Dr. Asha Rao")!.id } });
   expect(arrival.ok()).toBeTruthy();
@@ -45,14 +50,23 @@ test("a test is ordered and verified, a medicine dispensed and a discharge summa
   await doctor.getByRole("dialog").getByRole("button", { name: "Approve and save" }).click();
   await expect(doctor.getByRole("heading", { name: "Consultation saved" })).toBeVisible();
 
+  await doctor.getByRole("tab", { name: "Orders" }).click();
+  const stay = doctor.getByRole("region", { name: "Admission" });
+  await stay.getByRole("button", { name: "Admit" }).click();
+  await expect(stay).toContainText("admitted");
+  await nurse.goto("/nurse/ward");
+  const move = nurse.getByLabel(`Move ${name}`);
+  const target = await move.locator("option").nth(1).getAttribute("value");
+  await move.selectOption(target!);
+  await expect(nurse.getByText(`${name} moved.`)).toBeVisible();
+
   const lab = await open(browser, "lab@demo.example.com");
-  const work = lab.getByRole("region", { name: "Fasting glucose for Demo Patient" }).first();
+  const work = lab.getByRole("region", { name: `Fasting glucose for ${name}` });
   await work.getByRole("button", { name: "Collect sample" }).click();
   await work.getByLabel("Fasting glucose (mg/dL)").fill(value);
   await work.getByRole("button", { name: "Save values" }).click();
   await expect(work.getByRole("button", { name: "Verify and release" })).toBeVisible();
 
-  const patientPage = await open(browser, "patient@demo.example.com");
   await patientPage.goto("/patient/care");
   const tests = patientPage.getByRole("region", { name: "Tests" });
   await expect(tests).toContainText("entered");
@@ -63,7 +77,7 @@ test("a test is ordered and verified, a medicine dispensed and a discharge summa
   await expect(lab.getByText("Verified and released.")).toBeVisible();
 
   const pharmacy = await open(browser, "pharmacy@demo.example.com");
-  const rx = pharmacy.getByRole("form", { name: "Prescription for Demo Patient: Paracetamol 500 mg" }).last();
+  const rx = pharmacy.getByRole("form", { name: `Prescription for ${name}: Paracetamol 500 mg` });
   await rx.getByLabel("Quantity").fill("6");
   await rx.getByRole("button", { name: "Dispense" }).click();
   await pharmacy.getByRole("dialog").getByRole("button", { name: "Dispense" }).click();
@@ -75,9 +89,33 @@ test("a test is ordered and verified, a medicine dispensed and a discharge summa
   await summary.getByRole("button", { name: "Sign discharge summary" }).click();
   await doctor.getByRole("dialog").getByRole("button", { name: "Sign" }).click();
   await expect(doctor.getByRole("region", { name: "Discharge summary" })).toContainText("Signed");
+  await stay.getByRole("button", { name: "Discharge from bed" }).click();
+  await doctor.getByRole("dialog").getByRole("button", { name: "Discharge" }).click();
+  await expect(stay).toContainText("discharged");
+
+  const billing = await open(browser, "billing@demo.example.com");
+  await billing.getByRole("region", { name: "Visits" }).getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: "Make bill" }).click();
+  const bill = billing.getByRole("region", { name: "Bill" });
+  await expect(bill).toContainText("Fasting glucose");
+  await expect(bill).toContainText("per day");
+  await bill.getByRole("button", { name: "Issue bill" }).click();
+  await billing.getByRole("dialog").getByRole("button", { name: "Issue" }).click();
+  await expect(billing.getByText("Bill issued.")).toBeVisible();
 
   await patientPage.reload();
   await expect(patientPage.getByRole("region", { name: "Tests" })).toContainText(`${value} mg/dL`);
   await expect(patientPage.getByRole("region", { name: "Discharge summaries" })).toContainText(`Fit to go home (${value}).`);
   await expect(patientPage.getByRole("region", { name: "Medicines given by the pharmacy" })).toContainText("Paracetamol 500 mg");
+  await expect(patientPage.getByRole("region", { name: "Bills" })).toContainText("Total");
+
+  await patientPage.goto("/patient/profile");
+  const share = patientPage.getByRole("form", { name: "Share with a caregiver" });
+  await share.getByLabel("Caregiver's email").fill("caregiver@demo.example.com");
+  await share.getByLabel("Bills").check();
+  await share.getByRole("button", { name: "Share" }).click();
+  await expect(patientPage.getByText("Access granted.")).toBeVisible();
+  const carer = await open(browser, "caregiver@demo.example.com");
+  await carer.getByRole("region", { name: "People" }).getByRole("listitem").filter({ hasText: name }).getByRole("button", { name: "Open" }).click();
+  await expect(carer.getByRole("region", { name: "Bills" })).toContainText("Total");
+  await expect(carer.getByRole("region", { name: "Tests and care" })).toHaveCount(0); // not shared
 });

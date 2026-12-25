@@ -32,6 +32,9 @@ own items below; until then those portals say so.
 B5-B7 are done (`backend/tests/test_care.py`, `frontend/e2e/care.spec.ts`). A discharge summary is tied to a
 visit; admission and bed discharge belong to B9. Purchase orders and returns are not built.
 
+B8-B11 are done (`backend/tests/test_wards_billing.py`, `frontend/e2e/care.spec.ts`). Billing covers one visit
+at a time, with no tax, discount or refund.
+
 B1-B4 are done (`backend/tests/test_visits.py`, `frontend/e2e/arrival.spec.ts`). Nursing handover, a kiosk
 and waiting-time estimates were not part of them and are not built.
 

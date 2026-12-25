@@ -264,3 +264,19 @@ class DispenseIn(BaseModel):
     quantity: int = Field(ge=1, le=10000)
     completes: bool
     confirm_name_differs: bool = False
+
+
+class AdmitIn(BaseModel):
+    bed_id: int
+
+
+class InvoiceLineIn(BaseModel):
+    """No price: the server takes it from the price list."""
+    code: str = Field(max_length=40)
+    quantity: int = Field(ge=1, le=1000)
+
+
+class CareGrantIn(BaseModel):
+    email: EmailStr
+    scopes: list[Literal["appointments", "care", "bills"]] = Field(min_length=1, max_length=3)
+    days: int = Field(ge=1, le=365)

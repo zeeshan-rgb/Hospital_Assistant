@@ -13,6 +13,9 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
   appointment and its day, and the desk still has to be signed in to use one.
 - A doctor orders tests, referrals and discharge summaries only on their own appointment. Results are withheld
   from patient and doctor until verified. Dispensing needs a prescription and takes stock in one database step.
+- A bed holds one patient (a database index). Bill prices come from the server, never from the request. A
+  caregiver's grant is checked on every request, so expiry and withdrawal act at once; appointment reasons
+  and clinical notes are never shared.
 - Argon2 password hashing; HttpOnly, SameSite=Lax session cookie; logout and deactivation revoke sessions.
 - The local start takes `SECRET_KEY` from `.env`, or makes a random one for that run, and both servers listen
   on 127.0.0.1 only. To open the app to a network deliberately, change the `start` script in `frontend/package.json`.
@@ -37,6 +40,8 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
 - Laboratory and pharmacy staff see every open order and running prescription, not those of one counter.
 - A verified result, a signed discharge summary and a dispensation cannot be corrected in the app.
 - Nothing checks a prescription for interactions or allergies, or compares the quantity given with the dose.
+- A patient shares with a caregiver by email address, and the app says when no caregiver account has it.
+- Any nurse can move any patient; any billing officer sees every recent visit and what was done at it.
 - No email verification or multi-factor authentication. Reset relies on an administrator checking who is
   asking; an administrator could use a link to take over a patient or doctor account. A forgotten
   administrator password can only be fixed in the database.
