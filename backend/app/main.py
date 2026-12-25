@@ -2,7 +2,22 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from .ai.llm import get_llm
-from .api import admin, appointments, assistant, auth, directory, doctor, nursing, patient, queue, reception, records
+from .api import (
+    admin,
+    appointments,
+    assistant,
+    auth,
+    directory,
+    doctor,
+    laboratory,
+    nursing,
+    orders,
+    patient,
+    pharmacy,
+    queue,
+    reception,
+    records,
+)
 from .config import get_settings
 
 app = FastAPI(title="AI Hospital Assistant API", version="0.1.0",
@@ -27,7 +42,8 @@ async def protect(request: Request, call_next):
     return response
 
 
-for module in (auth, directory, appointments, records, assistant, patient, doctor, admin, reception, nursing, queue):
+for module in (auth, directory, appointments, records, assistant, patient, doctor, admin, reception, nursing, queue,
+               orders, laboratory, pharmacy):
     app.include_router(module.router, prefix="/api")
 app.include_router(admin.operations, prefix="/api")
 

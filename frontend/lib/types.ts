@@ -27,4 +27,9 @@ export type Brief = {
 };
 export type Draft = { notes: string; patient_summary: string; origin: "template" | "ai" | "doctor"; status: "draft" | "approved"; updated_at: string; warning?: string };
 export type Observation = { id: number; systolic: number | null; diastolic: number | null; pulse: number | null; temperature_c: number | null; spo2: number | null; weight_kg: number | null; height_cm: number | null; note: string; author: string; at: string; replaces_id: number | null; replaced: boolean };
-export type Workspace = { observations: Observation[]; appointment: Appointment; brief: Brief; draft: Draft | null; ai_blocker: string };
+export type LabResult = { name: string; value: string; unit: string; range: string };
+export type LabOrder = { id: number; appointment_id: number; test: string; note: string; status: string; ordered_at: string; doctor: string; results: LabResult[]; comment: string; verified_at: string | null };
+export type Referral = { id: number; department: string; reason: string; created_at: string; doctor: string };
+export type Discharge = { id: number; summary: string; advice: string; created_at: string; doctor: string };
+export type Care = { orders: LabOrder[]; referrals: Referral[]; discharges: Discharge[]; dispensed: { id: number; medication: string; given: string; quantity: number; unit: string; at: string }[] };
+export type Workspace = { orders: LabOrder[]; referrals: Referral[]; discharge: Discharge | null; observations: Observation[]; appointment: Appointment; brief: Brief; draft: Draft | null; ai_blocker: string };

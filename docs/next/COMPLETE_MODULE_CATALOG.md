@@ -5,7 +5,7 @@
 | Module | State | Effort | Note |
 | --- | --- | --- | --- |
 | Sign-in, sessions, password reset | Built | | |
-| Roles for 10 kinds of user | Built | | front desk, nurse and operations have screens; four are placeholders |
+| Roles for 10 kinds of user | Built | | billing and caregiver portals are placeholders |
 | Patient registration, patient number, duplicate check | Built | | |
 | QR check-in, queue token | Built | | the desk scans or types the code |
 | Self-service kiosk | Later | S | |
@@ -13,9 +13,10 @@
 | Appointments | Built | | |
 | Nursing intake, vitals, notes | Built | | |
 | Nursing handover | Later | S | |
-| Doctor workspace, drafts, approval | Built | | orders, referral, discharge to add |
-| Laboratory orders to verified report | Plan | L | |
-| Pharmacy stock, batches, dispensing | Plan | L | purchase orders later |
+| Doctor workspace, drafts, approval, orders, referral, discharge summary | Built | | |
+| Laboratory orders to verified report | Built | | five demonstration tests |
+| Pharmacy stock, batches, dispensing | Built | | |
+| Purchase orders, returns | Later | S | |
 | Billing, invoices, claim checklist | Plan | M | no approval decisions, no real payments |
 | Wards, beds, admission, transfer, discharge | Plan | M | |
 | Caregiver access | Plan | M | |

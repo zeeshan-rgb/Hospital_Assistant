@@ -228,3 +228,39 @@ class ObservationIn(BaseModel):
         if not self.note.strip() and all(v is None for k, v in self if k not in ("note", "replaces_id")):
             raise ValueError("Record at least one measurement or a note")
         return self
+
+
+class LabOrderIn(BaseModel):
+    test_code: str = Field(max_length=30)
+    note: str = Field("", max_length=300)
+
+
+class ReferralIn(BaseModel):
+    department_id: int
+    reason: str = Field(min_length=3, max_length=500)
+
+
+class DischargeIn(BaseModel):
+    summary: str = Field(min_length=3, max_length=3000)
+    advice: str = Field("", max_length=2000)
+
+
+class ResultIn(BaseModel):
+    values: dict[str, str] = Field(max_length=30)
+    comment: str = Field("", max_length=500)
+
+
+class StockIn(BaseModel):
+    medicine: str = Field(min_length=2, max_length=160)
+    unit: str = Field(min_length=1, max_length=20)
+    batch_no: str = Field(min_length=1, max_length=40)
+    expires_on: date
+    quantity: int = Field(ge=1, le=100000)
+
+
+class DispenseIn(BaseModel):
+    prescription_id: int
+    batch_id: int
+    quantity: int = Field(ge=1, le=10000)
+    completes: bool
+    confirm_name_differs: bool = False

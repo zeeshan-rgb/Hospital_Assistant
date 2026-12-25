@@ -49,7 +49,7 @@ Password for all: `Demo-Pass-2026!`
 | Operations manager | operations@demo.example.com |
 | Nurse, lab, pharmacy, billing, caregiver | nurse@, lab@, pharmacy@, billing@, caregiver@demo.example.com |
 
-The laboratory, pharmacy, billing and caregiver portals are placeholders for now: they sign in,
+The billing and caregiver portals are placeholders for now: they sign in,
 but their work screens are not built. An administrator adds more staff on the Users page. Set `FEATURES`
 in `.env` to switch departments off.
 
@@ -65,6 +65,17 @@ in `.env` to switch departments off.
 ranks patients by how ill they are, so an emergency must be handled by staff directly, not through the queue.
 
 Not built: a self-service kiosk, waiting-time estimates, and arrivals in the generated synthetic hospital.
+
+### Orders, laboratory and pharmacy
+
+1. **Doctor**: on a patient's *Orders* tab, order a test or refer. After the consultation, sign a discharge summary.
+2. **Laboratory** (`lab@`): collect the sample, enter the values, then verify. The patient sees a result only
+   after verification, on *Tests and care*.
+3. **Pharmacy** (`pharmacy@`): pick a batch and quantity for a prescription. Expired stock, stock below zero and
+   a finished prescription are refused; a stock name that differs from the prescription must be confirmed.
+
+The test list and reference ranges are invented demonstration values, and the stock is invented. Nothing marks a
+result as abnormal or calculates a dose.
 
 ### A larger synthetic hospital
 

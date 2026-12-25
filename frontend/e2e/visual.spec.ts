@@ -6,11 +6,13 @@ const SHOTS = path.resolve(__dirname, "../../docs/screenshots");
 const WIDTHS = [1920, 1440, 768, 390];
 const ROLES = {
   public: { email: "", pages: ["/", "/login", "/register"] },
-  patient: { email: "patient@demo.example.com", pages: ["/patient", "/patient/assistant", "/patient/appointments", "/patient/records", "/patient/profile", "/patient/timeline", "/patient/prepare"] },
+  patient: { email: "patient@demo.example.com", pages: ["/patient", "/patient/assistant", "/patient/appointments", "/patient/records", "/patient/profile", "/patient/timeline", "/patient/prepare", "/patient/care"] },
   doctor: { email: "asha@demo.example.com", pages: ["/doctor", "/doctor/patients", "/doctor/schedule"] },
   admin: { email: "admin@demo.example.com", pages: ["/admin", "/admin/careflow", "/admin/careflow/method", "/admin/users", "/admin/departments", "/admin/audit"] },
   receptionist: { email: "reception@demo.example.com", pages: ["/receptionist", "/receptionist/register", "/receptionist/board"] },
   nurse: { email: "nurse@demo.example.com", pages: ["/nurse", "/nurse/board"] },
+  laboratory: { email: "lab@demo.example.com", pages: ["/lab_technician"] },
+  pharmacy: { email: "pharmacy@demo.example.com", pages: ["/pharmacist"] },
   operations: { email: "operations@demo.example.com", pages: ["/admin", "/admin/careflow"] },
 };
 

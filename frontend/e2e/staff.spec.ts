@@ -22,8 +22,9 @@ test("each staff role reaches its own workspace and nothing else", async ({ brow
   await desk.goto("/admin");
   await expect(desk).toHaveURL(/\/receptionist$/);
 
-  for (const [email, path, title] of [["lab", "lab_technician", "Laboratory"],
-    ["pharmacy", "pharmacist", "Pharmacy"], ["billing", "billing_officer", "Billing"], ["caregiver", "caregiver", "Family care"]]) {
+  await expect(await open("lab@demo.example.com")).toHaveURL(/\/lab_technician$/);
+  await expect(await open("pharmacy@demo.example.com")).toHaveURL(/\/pharmacist$/);
+  for (const [email, path, title] of [["billing", "billing_officer", "Billing"], ["caregiver", "caregiver", "Family care"]]) {
     const page = await open(`${email}@demo.example.com`);
     await expect(page).toHaveURL(new RegExp(`/${path}$`));
     await expect(page.getByRole("heading", { name: title })).toBeVisible();

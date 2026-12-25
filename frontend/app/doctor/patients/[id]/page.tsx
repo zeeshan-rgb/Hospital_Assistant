@@ -3,6 +3,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Brief } from "@/components/doctor/Brief";
 import { Consultation } from "@/components/doctor/Consultation";
+import { Orders } from "@/components/doctor/Orders";
 import { Observations } from "@/components/Observations";
 import { DocumentLab } from "@/components/lab/DocumentLab";
 import { Badge, Empty, Load, Page } from "@/components/ui";
@@ -10,7 +11,7 @@ import { useApi, when } from "@/lib/api";
 import type { Appointment, Consultation as Past, MedicalRecord, Workspace } from "@/lib/types";
 
 type History = { name: string; date_of_birth: string | null; gender: string | null; appointments: Appointment[]; consultations: Past[]; records_shared: boolean; records: MedicalRecord[] };
-const TABS = ["Pre-visit summary", "Consultation", "Reports", "History"] as const;
+const TABS = ["Pre-visit summary", "Consultation", "Orders", "Reports", "History"] as const;
 
 function Reports({ records }: { records: MedicalRecord[] }) {
   const [id, setId] = useState(records[0].id);
@@ -54,6 +55,7 @@ export default function PatientWorkspace() {
         <div role="tabpanel" aria-label={tab}>
           {tab === "Pre-visit summary" && (visit ? <Load {...space}>{(s) => <><Observations entries={s.observations} /><Brief brief={s.brief} /></>}</Load> : <Empty>No visit to prepare for.</Empty>)}
           {tab === "Consultation" && (visit ? <Load {...space}>{(s) => <Consultation key={s.appointment.id} space={s} onSaved={async () => { await history.reload(); await space.reload(); }} />}</Load> : <Empty>No visit.</Empty>)}
+          {tab === "Orders" && (visit ? <Load {...space}>{(s) => <Orders key={s.appointment.id} space={s} onSaved={space.reload} />}</Load> : <Empty>No visit.</Empty>)}
           {tab === "Reports" && (
             !h.records_shared ? <section className="card"><Empty>The patient has not shared reports with you.</Empty></section>
               : h.records.length === 0 ? <section className="card"><Empty>No reports.</Empty></section>

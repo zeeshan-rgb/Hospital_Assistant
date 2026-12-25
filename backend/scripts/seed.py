@@ -1,5 +1,5 @@
 """Synthetic demonstration data. Every person here is invented. Never run against real data."""
-from datetime import date, time
+from datetime import date, time, timedelta
 from functools import cache
 from pathlib import Path
 
@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.ai.ingest import ingest_folder
 from app.db import get_sessionmaker
-from app.models import Availability, Department, Doctor, Patient, User
+from app.models import Availability, Batch, Department, Doctor, Medicine, Patient, User
 from app.security import hash_password
 
 STAFF = [("reception@demo.example.com", "Demo Receptionist", "receptionist"),
@@ -56,11 +56,30 @@ def add_staff(db: Session) -> None:
     db.commit()
 
 
+def add_stock(db: Session) -> None:
+    """Invented pharmacy stock, including one expired batch so the refusal can be shown."""
+    if db.scalar(select(Medicine.id).limit(1)):
+        return
+    today = date.today()
+    for name, unit, batch, days, quantity in [
+            ("Paracetamol 500 mg", "tablet", "PC-01", 365, 500), ("Cetirizine 10 mg", "tablet", "CZ-01", -30, 100),
+            ("Cetirizine 10 mg", "tablet", "CZ-02", 400, 200), ("Oral rehydration salts", "sachet", "OR-01", 20, 40)]:
+        medicine = db.scalar(select(Medicine).where(Medicine.name == name))
+        if not medicine:
+            medicine = Medicine(name=name, unit=unit)
+            db.add(medicine)
+            db.flush()
+        db.add(Batch(medicine_id=medicine.id, batch_no=batch, expires_on=today + timedelta(days=days),
+                     quantity=quantity))
+    db.commit()
+
+
 def run() -> None:
     sample_report(ROOT / "data" / "synthetic_seed_data" / "sample_lab_report.pdf")
     with get_sessionmaker()() as db:
         ingest_folder(db, ROOT / "knowledge_base" / "documents")
         add_staff(db)
+        add_stock(db)
         if db.scalar(select(User.id).where(User.email == "admin@demo.example.com")):
             return
         departments = [Department(name=n, description=d) for n, d in

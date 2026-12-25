@@ -7,10 +7,10 @@ These describe the target. Only steps marked (today) work now. All data is synth
 1. Reception registers the patient (today).
 2. Patient checks in with a code or as a walk-in and gets a token; the waiting-room board updates (today).
 3. Nurse records vitals (today).
-4. Doctor calls the patient in (today), reviews vitals and history (today), drafts and approves a note (today), orders a test.
-5. Laboratory registers the sample, enters and verifies the result.
+4. Doctor calls the patient in (today), reviews vitals and history (today), drafts and approves a note (today), orders a test (today).
+5. Laboratory registers the sample, enters and verifies the result (today).
 6. Patient reads the report and asks what a term means (today).
-7. Pharmacist dispenses the prescription.
+7. Pharmacist dispenses the prescription (today).
 8. Billing produces the account; doctor approves discharge.
 9. Caregiver sees what the patient shared; operations sees the visit in the figures.
 

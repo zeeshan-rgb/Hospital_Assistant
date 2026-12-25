@@ -293,3 +293,81 @@ class Observation(Base):
     note: Mapped[str] = mapped_column(String(500), default="")
     created_at: Mapped[datetime] = stamp()
     author: Mapped[User | None] = relationship(lazy="joined")
+
+
+class LabOrder(Base):
+    """A test a doctor asked for, from the order to the verified result."""
+    __tablename__ = "lab_orders"
+    __table_args__ = (CheckConstraint("status in ('ordered','collected','entered','verified','cancelled')",
+                                      name="ck_lab_status"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = fk("appointments.id")
+    test_code: Mapped[str] = mapped_column(String(30))
+    note: Mapped[str] = mapped_column(String(300), default="")  # the doctor's question to the laboratory
+    status: Mapped[str] = mapped_column(String(10), default="ordered")
+    sample_code: Mapped[str | None] = mapped_column(String(20), unique=True)
+    results: Mapped[list] = mapped_column(JSON, default=list)
+    comment: Mapped[str] = mapped_column(String(500), default="")
+    ordered_at: Mapped[datetime] = stamp()
+    collected_by: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    collected_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    entered_by: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    entered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verified_by: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    appointment: Mapped[Appointment] = relationship(lazy="joined")
+
+
+class Referral(Base):
+    __tablename__ = "referrals"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = fk("appointments.id")
+    department_id: Mapped[int] = fk("departments.id")
+    reason: Mapped[str] = mapped_column(String(500))
+    created_at: Mapped[datetime] = stamp()
+    appointment: Mapped[Appointment] = relationship(lazy="joined")
+    department: Mapped[Department] = relationship(lazy="joined")
+
+
+class Discharge(Base):
+    """A doctor's signed summary for the patient. It is written once and not edited."""
+    __tablename__ = "discharges"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id", ondelete="CASCADE"), unique=True)
+    summary: Mapped[str] = mapped_column(Text)
+    advice: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = stamp()
+    appointment: Mapped[Appointment] = relationship(lazy="joined")
+
+
+class Medicine(Base):
+    __tablename__ = "medicines"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(160), unique=True)
+    unit: Mapped[str] = mapped_column(String(20))
+
+
+class Batch(Base):
+    __tablename__ = "batches"
+    __table_args__ = (CheckConstraint("quantity >= 0", name="ck_batch_quantity"),
+                      UniqueConstraint("medicine_id", "batch_no"))
+    id: Mapped[int] = mapped_column(primary_key=True)
+    medicine_id: Mapped[int] = fk("medicines.id")
+    batch_no: Mapped[str] = mapped_column(String(40))
+    expires_on: Mapped[date] = mapped_column(Date)  # usable up to and including this day
+    quantity: Mapped[int]
+    medicine: Mapped[Medicine] = relationship(lazy="joined")
+
+
+class Dispensation(Base):
+    __tablename__ = "dispensations"
+    __table_args__ = (CheckConstraint("quantity > 0", name="ck_dispensed_quantity"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    prescription_id: Mapped[int] = fk("prescriptions.id")
+    batch_id: Mapped[int] = fk("batches.id", ondelete="RESTRICT")
+    quantity: Mapped[int]
+    name_differed: Mapped[bool]  # the pharmacist confirmed stock named differently from the prescription
+    completes: Mapped[bool]  # nothing more is to be given against this prescription
+    pharmacist_id: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    at: Mapped[datetime] = stamp()
+    batch: Mapped[Batch] = relationship(lazy="joined")

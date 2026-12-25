@@ -22,7 +22,7 @@ from ..models import (
     Prescription,
     Visit,
 )
-from ..services import brief, visits
+from ..services import brief, care, visits
 from ..services.appointments import notify, tz
 from .common import appointment_out, consultation_out, doctor_out, has_consent, record_out, require_relationship
 
@@ -180,6 +180,9 @@ def workspace(appointment_id: int, request: Request, doctor: Doctor = Depends(se
     visit = visits.of_appointment(db, appt.id)
     return {"appointment": appointment_out(appt), "brief": brief.build(db, appt),
             "observations": visits.observations(db, visit.id) if visit else [],
+            "orders": care.orders(db, appt.patient_id, doctor.id),
+            "referrals": care.referrals(db, appt.patient_id, doctor.id),
+            "discharge": next(iter(care.discharges(db, appt.patient_id, appointment_id=appt.id)), None),
             "draft": draft_out(draft_for(db, appt.id)), "ai_blocker": ai_blocker(db, appt)}
 
 

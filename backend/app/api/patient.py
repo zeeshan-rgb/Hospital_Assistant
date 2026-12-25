@@ -24,7 +24,7 @@ from ..models import (
     User,
     Visit,
 )
-from ..services import fhir, visits
+from ..services import care, fhir, visits
 from ..services.appointments import tz
 from .common import appointment_out, consultation_out, doctor_out, record_out
 
@@ -72,6 +72,12 @@ def reminders(patient: Patient = Depends(security.current_patient), db: Session 
         .order_by(MedicationReminder.time_of_day))
     return [{"id": r.id, "time": r.time_of_day, "medication": p.medication, "dosage": p.dosage,
              "instructions": p.instructions, "until": p.end_date} for r, p in rows]
+
+
+@router.get("/care")
+def my_care(patient: Patient = Depends(security.current_patient), db: Session = Depends(get_db)):
+    """Tests, referrals, discharge summaries and medicines given. Results appear only once verified."""
+    return care.summary(db, patient.id)
 
 
 @router.get("/timeline")
@@ -193,6 +199,7 @@ def export(request: Request, patient: Patient = Depends(security.current_patient
             {"role": m.role, "content": m.content} for m in db.scalars(
                 select(AIMessage).where(AIMessage.session_id == s.id).order_by(AIMessage.id))]} for s in sessions],
         "consents": consents(patient, db),
+        "care": care.summary(db, patient.id),
         "visits": [{"date": v.day, "token": visits.label(v), "stage": v.stage,
                     "observations": visits.observations(db, v.id)}
                    for v in db.scalars(select(Visit).join(Visit.appointment)

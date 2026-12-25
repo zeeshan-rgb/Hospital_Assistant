@@ -10,6 +10,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/patient/appointments", label: "Appointments", icon: CalendarDays },
     { href: "/patient/prepare", label: "Visit preparation", icon: ClipboardList },
     { href: "/patient/records", label: "Document Lab", icon: FileText },
+    { href: "/patient/care", label: "Tests and care", icon: FlaskConical },
     { href: "/patient/timeline", label: "Health timeline", icon: History },
     { href: "/patient/profile", label: "Profile & privacy", icon: ShieldCheck },
   ],
@@ -27,8 +28,8 @@ export const NAV: Record<Role, NavItem[]> = {
     { href: "/nurse", label: "Intake", icon: ClipboardList },
     { href: "/nurse/board", label: "Waiting room", icon: Users },
   ],
-  lab_technician: [{ href: "/lab_technician", label: "Home", icon: LayoutDashboard }],
-  pharmacist: [{ href: "/pharmacist", label: "Home", icon: LayoutDashboard }],
+  lab_technician: [{ href: "/lab_technician", label: "Laboratory", icon: FlaskConical }],
+  pharmacist: [{ href: "/pharmacist", label: "Pharmacy", icon: ClipboardList }],
   billing_officer: [{ href: "/billing_officer", label: "Home", icon: LayoutDashboard }],
   caregiver: [{ href: "/caregiver", label: "Home", icon: LayoutDashboard }],
   operations_manager: [
