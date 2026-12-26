@@ -109,6 +109,7 @@ class Appointment(Base):
     status: Mapped[str] = mapped_column(String(10), default="booked")
     reason: Mapped[str] = mapped_column(String(500), default="")
     created_at: Mapped[datetime] = stamp()
+    reminded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     patient: Mapped[Patient] = relationship(lazy="joined")
     doctor: Mapped[Doctor] = relationship(lazy="joined")
 
@@ -175,7 +176,7 @@ class MedicalRecord(Base):
 
 class Consent(Base):
     __tablename__ = "consents"
-    __table_args__ = (CheckConstraint("purpose in ('records','handover','ai')", name="ck_consent_purpose"),)
+    __table_args__ = (CheckConstraint("purpose in ('records','handover','ai','scribe')", name="ck_consent_purpose"),)
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = fk("patients.id")
     doctor_id: Mapped[int] = fk("doctors.id")
@@ -481,3 +482,77 @@ class AgentRun(Base):
     prompt_tokens: Mapped[int] = mapped_column(default=0)
     completion_tokens: Mapped[int] = mapped_column(default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, index=True)
+
+
+class Case(Base):
+    """One row in one of the smaller registers (see services/registers.py)."""
+    __tablename__ = "cases"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(30), index=True)
+    status: Mapped[str] = mapped_column(String(20))
+    patient_id: Mapped[int | None] = fk("patients.id", nullable=True)
+    created_by: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    data: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = stamp()
+
+
+class CaseEvent(Base):
+    __tablename__ = "case_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    case_id: Mapped[int] = fk("cases.id")
+    actor_id: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    status: Mapped[str] = mapped_column(String(20))
+    note: Mapped[str] = mapped_column(String(500), default="")
+    at: Mapped[datetime] = stamp()
+
+
+class ScribeNote(Base):
+    """A transcript and the note proposed from it. Not part of the record."""
+    __tablename__ = "scribe_notes"
+    __table_args__ = (CheckConstraint("status in ('draft','approved')", name="ck_scribe_status"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = mapped_column(ForeignKey("appointments.id", ondelete="CASCADE"), unique=True)
+    transcript: Mapped[str] = mapped_column(Text)
+    notes: Mapped[str] = mapped_column(Text)
+    patient_summary: Mapped[str] = mapped_column(Text, default="")
+    origin: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(10), default="draft")
+    created_at: Mapped[datetime] = stamp()
+
+
+class LibrarySource(Base):
+    __tablename__ = "library_sources"
+    __table_args__ = (CheckConstraint("status in ('pending','approved','withdrawn')", name="ck_source_status"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    title: Mapped[str] = mapped_column(String(200))
+    publisher: Mapped[str] = mapped_column(String(200))
+    url: Mapped[str] = mapped_column(String(500), default="")
+    licence: Mapped[str] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(10), default="pending")
+    chunks: Mapped[list] = mapped_column(JSON)
+    added_by: Mapped[int | None] = fk("users.id", ondelete="SET NULL", nullable=True)
+    created_at: Mapped[datetime] = stamp()
+
+
+class MonitorSession(Base):
+    """A simulated monitor at a bed. One of each kind at a time."""
+    __tablename__ = "monitor_sessions"
+    __table_args__ = (Index("uq_monitor_open", "admission_id", "device", unique=True,
+                            postgresql_where=text("stopped_at is null")),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    admission_id: Mapped[int] = fk("admissions.id")
+    device: Mapped[str] = mapped_column(String(20))
+    seed: Mapped[int]
+    started_at: Mapped[datetime] = stamp()
+    stopped_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class CallSignal(Base):
+    """Connection details passed between two browsers in a video visit. No sound or picture."""
+    __tablename__ = "call_signals"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    appointment_id: Mapped[int] = fk("appointments.id")
+    sender: Mapped[str] = mapped_column(String(10))
+    kind: Mapped[str] = mapped_column(String(10))
+    payload: Mapped[str] = mapped_column(Text, default="")
+    at: Mapped[datetime] = stamp()

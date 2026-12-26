@@ -13,9 +13,30 @@ model write only from them. It makes the source visible and lets the system decl
 **Can it hallucinate?** Yes, a generated sentence could still be wrong. An answer without a citation of a
 retrieved passage is discarded, but a citation does not prove every sentence is supported.
 
-**Are your embeddings semantic?** No. They are hashed words and character triples, so they match wording,
-not meaning. That is why some questions are declined although the answer exists. A semantic model is
-the first improvement.
+**Are your embeddings semantic?** Partly. A passage is found by word matching (hashed words and character
+triples) or by meaning (a small multilingual model that runs on this computer). On 22 new reworded questions the
+correct passage came first for 2 with words only and 11 with both, so half are still missed.
+
+**What are the ten roles?** Patient, doctor, administrator, receptionist, nurse, laboratory technician,
+pharmacist, billing officer, operations manager and caregiver. A route asks for a permission, never a role name
+(`backend/app/permissions.py`), and a test tries every route against every role.
+
+**Are your AI agents autonomous?** No. Fixed rules route a question, each agent has its own list of tools, and a
+call outside it is refused and recorded (`backend/app/ai/agents.py`).
+
+**What is the digital twin?** A simulation of the hospital with stated assumptions and a random seed. It is not
+connected to real patients and is not a forecast (`backend/app/services/twin.py`).
+
+**Does the scribe write records?** No. It proposes a note from a transcript, with the patient's consent. The doctor
+approves it into a draft and signs separately.
+
+**Are the monitor readings real?** No. They are generated from a seed and labelled simulated on screen.
+
+**How does the video visit work?** WebRTC. The server only passes the connection details; picture and sound go
+between the browsers. There is no relay server, so both must be able to reach each other.
+
+**Is blood matching done by the software?** No. It issues only units of the identical group recorded on the
+request. Compatibility is a clinical decision the software does not make.
 
 **How are emergencies handled?** Fixed patterns run before any model. They are not clinician-reviewed.
 On phrasing they had not been fixed against, they caught 11 of 16; see [EVALUATION](EVALUATION.md).
@@ -45,8 +66,9 @@ evaluation set. Know the current numbers from [EVALUATION](EVALUATION.md).
 **Is the simulation accurate?** It is a seeded queueing model, not validated against a real clinic. It
 compares setups under stated assumptions.
 
-**What would you do next?** Licensed and clinician-reviewed sources, semantic embeddings, clinician review
-of safety rules, more report layouts and scanned pages, email verification, encryption at rest.
+**What would you do next?** Licensed and clinician-reviewed sources, a better embedding model tested on more
+questions, clinician review of safety rules, more report layouts and scanned pages, email verification,
+encryption at rest, a relay server for video.
 
 **What did AI tools do in this project?** Answer truthfully according to your institution's rules. The code,
 documents and evaluation cases were produced with an AI coding assistant under your direction.

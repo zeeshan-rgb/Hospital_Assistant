@@ -22,7 +22,7 @@ const config: NextConfig = {
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "SAMEORIGIN" },
       { key: "Referrer-Policy", value: "same-origin" },
-      { key: "Permissions-Policy", value: "microphone=(self), camera=(), geolocation=()" },
+      { key: "Permissions-Policy", value: "microphone=(self), camera=(self), geolocation=()" },
     ] }];
   },
 };

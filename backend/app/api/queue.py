@@ -52,7 +52,13 @@ def my_visits(patient: Patient = Depends(security.current_patient), db: Session 
             .order_by(Appointment.starts_at)).unique():
         visit = visits.of_appointment(db, a.id)
         code = None if visit else visits.check_in_code(a)
+        ahead = None
+        if visit and visit.stage in ("checked_in", "intake", "waiting"):  # same doctor, earlier token
+            ahead = sum(1 for v in visits.today(db) if v.stage in visits.OPEN and v.token < visit.token
+                        and v.appointment.doctor_id == a.doctor_id)
+        minutes = None if ahead is None else ahead * round((a.ends_at - a.starts_at).total_seconds() / 60)
         out.append({"appointment_id": a.id, "starts_at": a.starts_at, "doctor": a.doctor.user.full_name,
                     "code": code, "qr": qr_picture(code) if code else None,
-                    "token": visits.label(visit) if visit else None, "stage": visit.stage if visit else None})
+                    "token": visits.label(visit) if visit else None, "stage": visit.stage if visit else None,
+                    "ahead": ahead, "minutes": minutes})
     return out

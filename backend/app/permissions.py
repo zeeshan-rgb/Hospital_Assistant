@@ -31,6 +31,10 @@ PERMISSIONS: dict[str, set[str]] = {
     "family.view": {"caregiver"},
     "operations.view": {"operations_manager", "admin"},
     "admin.manage": {"admin"},
+    "registers.use": {"doctor", "admin", "nurse", "receptionist", "lab_technician", "pharmacist",
+                      "billing_officer", "operations_manager"},
+    "library.read": {"doctor", "admin"},
+    "call.join": {"patient", "doctor"},
 }
 
 

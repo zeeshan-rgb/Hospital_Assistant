@@ -6,6 +6,28 @@ only. **In an emergency call 112 or 108.**
 Installing and starting the system is described in the [README](../../README.md). Then open
 http://localhost:3000. Demo accounts are listed in the README.
 
+## Staff and caregivers
+
+| Role | Screens |
+| --- | --- |
+| Receptionist | *Today* (check in), *Register and walk-in*, *Waiting room*, *Registers* (ambulance, follow-up) |
+| Nurse | *Intake*, *Wards* (move patients, simulated monitors), *Waiting room*, *Registers* (handover, theatre) |
+| Laboratory | *Laboratory*: collect, enter, verify. *Registers*: blood units and requests |
+| Pharmacist | *Pharmacy*: stock and dispensing. *Registers*: returns and purchase orders |
+| Billing officer | *Billing*: make, issue and mark bills paid |
+| Caregiver | *Family care*: only what the patient shared |
+| Operations manager | *Intelligence Center*, *CareFlow Lab*, *Digital twin*, *Registers* |
+
+## Video visits and other tools
+
+| Task | How |
+| --- | --- |
+| Video visit | Both open the booked appointment: *Video visit* (patient) or *Video* (doctor), agree, *Join the visit*. |
+| Transcribe a visit | Patient: *Profile & privacy*, *Allow transcription*. Doctor: Consultation tab, *Scribe*. |
+| Compare reports | Patient: *Compare reports*. Doctor: the patient's *Reports* tab. |
+| Research library | Administrator adds and approves a source; doctors search it. |
+| Image viewer | Doctor: *Image viewer*, open an uncompressed DICOM file or the drawn sample. |
+
 ## All users
 
 | Task | How |
@@ -49,7 +71,9 @@ http://localhost:3000. Demo accounts are listed in the README.
 | --- | --- |
 | Approve a doctor | *Users*, check the registration number with the medical council, then *Approve*. |
 | Deactivate or reset | *Users*, *Deactivate* or *Reset password*. |
-| Departments | *Departments*, *Add department*. |
+| Departments | *Departments*: add, edit, or remove an unused one. |
+| Cancel a booking | *Appointments*. |
+| AI use | *AI governance*. |
 | Figures | *Intelligence Center*: choose dates and department; export as CSV. |
 | Try a clinic setup | *CareFlow Lab*: set two scenarios and compare. It is a model, not a forecast. |
 | Who did what | *Audit log*. |

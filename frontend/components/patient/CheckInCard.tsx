@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui";
 import { useApi, useRefresh, when } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 
-type Arrival = { appointment_id: number; starts_at: string; doctor: string; code: string | null; qr: string | null; token: string | null; stage: string | null };
+type Arrival = { appointment_id: number; starts_at: string; doctor: string; code: string | null; qr: string | null; token: string | null; stage: string | null; ahead: number | null; minutes: number | null };
 
 /** Today's arrival: a code to show before checking in, the queue token after. Empty on other days. */
 export function CheckInCard() {
@@ -24,6 +24,7 @@ export function CheckInCard() {
               <p>{t("Show this code at the front desk, or read it out.")}</p>
               <p className="text-2xl font-semibold tracking-wider" aria-label={t("Check-in code")}>{v.code}</p>
             </>) : (<p className="text-2xl font-semibold">{t("Your token is {token}", { token: v.token ?? "" })} {v.stage && <Badge value={v.stage} />}</p>)}
+            {v.ahead !== null && <p className="muted">{t("About {minutes} minutes: {ahead} ahead of you", { minutes: v.minutes ?? 0, ahead: v.ahead })}</p>}
           </div>
         </div>
       ))}

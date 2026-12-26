@@ -6,10 +6,13 @@ import { useApi, when } from "@/lib/api";
 import { useT } from "@/lib/i18n";
 import type { Bill, Care } from "@/lib/types";
 
+type Entry = { id: number; label: string; status: string; created_at: string; fields: { label: string; value: string | number }[] };
+
 export default function TestsAndCare() {
   const t = useT();
   const care = useApi<Care>("/care");
   const bills = useApi<Bill[]>("/bills");
+  const registers = useApi<Entry[]>("/registers/mine");
   return (
     <Page title="Tests and care" hint="Results appear here after the laboratory has checked them. Only your doctor can interpret them.">
       <Load {...care}>{(c) => (<>
@@ -45,6 +48,13 @@ export default function TestsAndCare() {
           ))}
         </section>
       </>)}</Load>
+      <section className="card space-y-3" aria-label={t("Certificates, plans and bookings")}>
+        <h2>{t("Certificates, plans and bookings")}</h2>
+        <Load {...registers}>{(rows) => rows.length === 0 ? <Empty>None yet.</Empty> : rows.map((e) => (
+          <div key={e.id} className="border-t border-line pt-2 text-sm"><p><b>{t(e.label)}</b> <Badge value={e.status} /><span className="muted block">{when(e.created_at)}</span></p>
+            {e.fields.map((f) => <p key={f.label} className="whitespace-pre-wrap"><span className="muted">{t(f.label)}: </span>{String(f.value).replace("T", " ")}</p>)}</div>
+        ))}</Load>
+      </section>
       <section className="card space-y-3" aria-label={t("Bills")}>
         <h2>{t("Bills")}</h2>
         <Load {...bills}>{(rows) => rows.length === 0 ? <Empty>None yet.</Empty> : rows.map((b) => (

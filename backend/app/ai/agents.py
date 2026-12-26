@@ -37,6 +37,8 @@ AGENTS = {
                        "Approved documents, no patient record"),
     "drafting": Agent("Starts a note for a doctor to edit and sign", ("draft",),
                       "One visit's history, name removed, with the patient's consent"),
+    "scribe": Agent("Turns a transcript into a note for a doctor to approve", ("scribe",),
+                    "The transcript, patient's name removed, with both consents"),
 }
 
 

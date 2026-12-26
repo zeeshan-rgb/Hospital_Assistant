@@ -2,12 +2,12 @@
 
 These are technical tests, not clinical validation.
 
-## Results on 2026-12-23 (Windows 11, Python 3.11, PostgreSQL 16.2, language model off for pytest)
+## Results on 2026-12-26 (Windows 11, Python 3.11, PostgreSQL 16.2, language model off for pytest)
 
 | Suite | Result |
 | --- | --- |
-| Backend (`pytest`) | 290 passed |
-| Browser tests in Edge (`playwright`): journey, layout, accessibility, languages, accounts | 12 passed (see [UI_QA](UI_QA.md)) |
+| Backend (`pytest`) | 350 passed |
+| Browser tests in Edge (`playwright`): journeys, layout, accessibility, languages, accounts, new modules | 28 passed (see [UI_QA](UI_QA.md)) |
 | Live Groq, 6 demo questions in English, Hindi and Telugu | 4 answered with a source, 2 declined as intended |
 
 First backend run: 74 passed, 3 failed (US spelling not matched, weaker passage ranked first, prose

@@ -27,6 +27,7 @@ export default function DoctorHome() {
               <tr key={a.id}><td>{when(a.starts_at)}</td><td>{a.patient}</td><td>{a.reason}</td><td><Badge value={a.status} /></td>
                 <td><div className="flex gap-2">
                   <Link className="btn-light" href={`/doctor/patients/${a.patient_id}?visit=${a.id}`}>Open</Link>
+                  {a.status === "booked" && <Link className="btn-light" href={`/doctor/call/${a.id}`}>Video</Link>}
                   {a.status === "booked" && new Date(a.starts_at) > new Date() && <button className="btn-light" onClick={() => cancel(a.id)}>Cancel</button>}
                 </div></td></tr>
             ))}</tbody>

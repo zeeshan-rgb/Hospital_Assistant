@@ -1,5 +1,6 @@
 "use client";
 import { useFeedback } from "@/components/feedback";
+import { Monitors } from "@/components/Monitors";
 import { Load, Page } from "@/components/ui";
 import { api, useApi, useRefresh, when } from "@/lib/api";
 
@@ -27,6 +28,7 @@ export function Wards() {
                   <option value="" disabled>Move to…</option>
                   {rows.filter((x) => !x.patient).map((x) => <option key={x.bed_id} value={x.bed_id}>{x.ward} · {x.bed}</option>)}
                 </select>
+              <details className="w-full"><summary className="cursor-pointer text-sm link">Monitors for {r.patient}</summary><Monitors admissionId={r.admission_id!} nurse /></details>
               </>) : <span className="muted">Free</span>}
             </li>
           ))}</ul>

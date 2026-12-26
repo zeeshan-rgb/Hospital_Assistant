@@ -84,12 +84,12 @@ export default function ProfilePage() {
       <section className="card space-y-3">
         <h2>{t("Who can see your information")}</h2>
         <p className="muted">{t("A doctor needs an appointment with you and your permission to read your reports.")}</p>
-        <form onSubmit={share} className="flex flex-wrap gap-2">{doctorSelect}<button className="btn" name="purpose" value="records">{t("Allow access to reports")}</button><button className="btn-light" name="purpose" value="ai">{t("Allow AI-assisted summaries")}</button></form>
+        <form onSubmit={share} className="flex flex-wrap gap-2">{doctorSelect}<button className="btn" name="purpose" value="records">{t("Allow access to reports")}</button><button className="btn-light" name="purpose" value="ai">{t("Allow AI-assisted summaries")}</button><button className="btn-light" name="purpose" value="scribe">{t("Allow transcription")}</button></form>
         <p className="muted">{t("AI-assisted summaries let this doctor send your visit reason, the summaries you wrote, their own notes and shared report values to an external AI provider to draft a note. Your name, email and phone number are removed first, but free text may still identify you.")}</p>
         <Load {...consents}>{(items) => items.length === 0 ? <Empty>You have not shared anything.</Empty> : (
           <ul className="divide-y divide-line text-sm">{items.map((c) => (
             <li key={c.id} className="flex items-center justify-between py-2">
-              <span>{c.doctor} · {t({ records: "medical reports", handover: "visit summaries", ai: "AI-assisted summaries" }[c.purpose] ?? c.purpose)}<span className="muted block">{t("Granted {when}", { when: when(c.granted_at) })}{c.revoked_at && ` · ${t("withdrawn {when}", { when: when(c.revoked_at) })}`}</span></span>
+              <span>{c.doctor} · {t({ records: "medical reports", handover: "visit summaries", ai: "AI-assisted summaries", scribe: "consultation transcription" }[c.purpose] ?? c.purpose)}<span className="muted block">{t("Granted {when}", { when: when(c.granted_at) })}{c.revoked_at && ` · ${t("withdrawn {when}", { when: when(c.revoked_at) })}`}</span></span>
               {!c.revoked_at && <button className="btn-light" onClick={() => act(() => api(`/consents/${c.id}/revoke`, "POST"), t("Access withdrawn."))}>{t("Withdraw")}</button>}
             </li>
           ))}</ul>

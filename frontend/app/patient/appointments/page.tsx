@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useT } from "@/lib/i18n";
 import { Pager } from "@/components/Pager";
 import { CheckInCard } from "@/components/patient/CheckInCard";
@@ -78,7 +79,7 @@ export default function Appointments() {
             <thead><tr><th>{t("When")}</th><th>{t("Doctor")}</th><th>{t("Status")}</th><th>{t("Actions")}</th></tr></thead>
             <tbody>{items.map((a) => (
               <tr key={a.id}><td>{when(a.starts_at)}</td><td>{a.doctor}</td><td><Badge value={a.status} /></td>
-                <td>{a.status === "booked" && new Date(a.starts_at) > new Date() && (<div className="flex gap-2">
+                <td>{a.status === "booked" && <Link className="btn-light mb-1 mr-2" href={`/patient/call/${a.id}`}>{t("Video visit")}</Link>}{a.status === "booked" && new Date(a.starts_at) > new Date() && (<div className="inline-flex gap-2">
                   <button className="btn-light" onClick={() => { setMoving(a); setDoctor(String(a.doctor_id)); setSlot(""); }}>{t("Reschedule")}</button>
                   <button className="btn-light" onClick={() => cancel(a.id)}>{t("Cancel")}</button>
                 </div>)}</td></tr>

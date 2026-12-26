@@ -3,6 +3,8 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Brief } from "@/components/doctor/Brief";
 import { Consultation } from "@/components/doctor/Consultation";
+import { Scribe } from "@/components/doctor/Scribe";
+import { Comparison } from "@/components/Comparison";
 import { Orders } from "@/components/doctor/Orders";
 import { Observations } from "@/components/Observations";
 import { DocumentLab } from "@/components/lab/DocumentLab";
@@ -54,12 +56,15 @@ export default function PatientWorkspace() {
         </div>
         <div role="tabpanel" aria-label={tab}>
           {tab === "Pre-visit summary" && (visit ? <Load {...space}>{(s) => <><Observations entries={s.observations} /><Brief brief={s.brief} /></>}</Load> : <Empty>No visit to prepare for.</Empty>)}
-          {tab === "Consultation" && (visit ? <Load {...space}>{(s) => <Consultation key={s.appointment.id} space={s} onSaved={async () => { await history.reload(); await space.reload(); }} />}</Load> : <Empty>No visit.</Empty>)}
+          {tab === "Consultation" && (visit ? <Load {...space}>{(s) => (<div className="space-y-3">
+            {s.appointment.status === "booked" && <Scribe key={`scribe-${s.appointment.id}`} appointmentId={s.appointment.id} onApproved={space.reload} />}
+            <Consultation key={`${s.appointment.id}-${s.draft?.updated_at ?? ""}`} space={s} onSaved={async () => { await history.reload(); await space.reload(); }} />
+          </div>)}</Load> : <Empty>No visit.</Empty>)}
           {tab === "Orders" && (visit ? <Load {...space}>{(s) => <Orders key={s.appointment.id} space={s} onSaved={space.reload} />}</Load> : <Empty>No visit.</Empty>)}
           {tab === "Reports" && (
             !h.records_shared ? <section className="card"><Empty>The patient has not shared reports with you.</Empty></section>
               : h.records.length === 0 ? <section className="card"><Empty>No reports.</Empty></section>
-              : <Reports records={h.records} />
+              : <div className="space-y-4"><Reports records={h.records} /><h2>The same test across reports</h2><Comparison path={`/doctor/patients/${id}/comparison`} /></div>
           )}
           {tab === "History" && (
             <section className="card space-y-4">

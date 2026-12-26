@@ -18,6 +18,10 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
   and clinical notes are never shared.
 - The search-by-meaning model runs on this machine: no question is sent anywhere to be matched.
 - Assistant tools run only through a gateway that checks the agent's scope; agent run records hold no text.
+- Scribe needs its own consent, withdrawable; its output is never signed by software. Video visits are limited to
+  the appointment's patient and doctor; the server passes connection details only and records no media.
+- Each register states who may open, see and move an entry; theatre, ambulance and blood checks are locked
+  against two requests at once.
 - Argon2 password hashing; HttpOnly, SameSite=Lax session cookie; logout and deactivation revoke sessions.
 - The local start takes `SECRET_KEY` from `.env`, or makes a random one for that run, and both servers listen
   on 127.0.0.1 only. To open the app to a network deliberately, change the `start` script in `frontend/package.json`.
@@ -48,6 +52,10 @@ A design reference is India's DPDP framework. **No compliance is claimed.**
   asking; an administrator could use a link to take over a patient or doctor account. A forgotten
   administrator password can only be fixed in the database.
 - The content policy still allows inline scripts, so it limits where content loads from, not injected markup.
+- Scribe transcripts are stored until discarded; retention does not remove them. With both consents they are sent
+  to Groq with the patient's full name removed; other identifying words are not detected.
+- Video uses no relay or TURN server; the camera policy allows this site only.
+- Register entries cannot be edited or deleted in the app.
 - Rate limits are held in one API process's memory.
 - Uploaded files and database are not encrypted at rest by the application; TLS must be added in front.
 - No malware scanning of uploads; PDFs are parsed in the API process.

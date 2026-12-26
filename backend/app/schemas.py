@@ -120,7 +120,7 @@ class DraftIn(BaseModel):
 
 class ConsentIn(BaseModel):
     doctor_id: int
-    purpose: Literal["records", "handover", "ai"]
+    purpose: Literal["records", "handover", "ai", "scribe"]
 
 
 class HandoverIn(BaseModel):
@@ -308,3 +308,35 @@ class TwinAssumptions(BaseModel):
 class TwinIn(BaseModel):
     name: str = Field(min_length=1, max_length=120)
     assumptions: TwinAssumptions = Field(default_factory=TwinAssumptions)
+
+
+class CaseIn(BaseModel):
+    patient_id: int | None = None
+    data: dict[str, str | int]
+
+
+class MoveIn(BaseModel):
+    status: str = Field(max_length=20)
+    note: str = Field("", max_length=500)
+
+
+class ScribeIn(BaseModel):
+    transcript: str = Field(min_length=10, max_length=8000)
+    use_ai: bool = False
+
+
+class SourceIn(BaseModel):
+    title: str = Field(min_length=3, max_length=200)
+    publisher: str = Field(min_length=2, max_length=200)
+    url: str = Field("", max_length=500, pattern=r"^$|^https?://")
+    licence: str = Field(min_length=2, max_length=120)
+    body: str = Field(min_length=40, max_length=60000)
+
+
+class MonitorIn(BaseModel):
+    device: Literal["pulse", "oxygen", "temperature"]
+
+
+class SignalIn(BaseModel):
+    kind: Literal["join", "offer", "answer", "bye"]
+    payload: str = Field("", max_length=20000)

@@ -1,6 +1,7 @@
 "use client";
 import { FormEvent } from "react";
 import { useFeedback } from "@/components/feedback";
+import { Monitors } from "@/components/Monitors";
 import { api, useApi, when } from "@/lib/api";
 import type { Workspace } from "@/lib/types";
 
@@ -29,6 +30,7 @@ export function Admission({ space, onSaved }: { space: Workspace; onSaved: () =>
         {!stay.discharged_at && (space.discharge
           ? <button className="btn" onClick={discharge}>Discharge from bed</button>
           : <p className="muted">Sign the discharge summary below before discharging.</p>)}
+        <Monitors admissionId={stay.id} />
       </>) : (
         <form onSubmit={admit} className="flex flex-wrap items-end gap-3" aria-label="Admit">
           <label className="text-sm">Free bed<select className="input mt-1 block" name="bed" required>{beds.data?.map((b) => <option key={b.id} value={b.id}>{b.ward} · {b.label}</option>)}</select></label>

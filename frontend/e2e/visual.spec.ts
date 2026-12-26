@@ -6,16 +6,16 @@ const SHOTS = path.resolve(__dirname, "../../docs/screenshots");
 const WIDTHS = [1920, 1440, 768, 390];
 const ROLES = {
   public: { email: "", pages: ["/", "/login", "/register"] },
-  patient: { email: "patient@demo.example.com", pages: ["/patient", "/patient/assistant", "/patient/appointments", "/patient/records", "/patient/profile", "/patient/timeline", "/patient/prepare", "/patient/care"] },
-  doctor: { email: "asha@demo.example.com", pages: ["/doctor", "/doctor/patients", "/doctor/schedule"] },
-  admin: { email: "admin@demo.example.com", pages: ["/admin", "/admin/careflow", "/admin/careflow/method", "/admin/twin", "/admin/governance", "/admin/users", "/admin/departments", "/admin/audit"] },
-  receptionist: { email: "reception@demo.example.com", pages: ["/receptionist", "/receptionist/register", "/receptionist/board"] },
-  nurse: { email: "nurse@demo.example.com", pages: ["/nurse", "/nurse/ward", "/nurse/board"] },
-  laboratory: { email: "lab@demo.example.com", pages: ["/lab_technician"] },
-  pharmacy: { email: "pharmacy@demo.example.com", pages: ["/pharmacist"] },
-  billing: { email: "billing@demo.example.com", pages: ["/billing_officer"] },
+  patient: { email: "patient@demo.example.com", pages: ["/patient", "/patient/assistant", "/patient/appointments", "/patient/records", "/patient/profile", "/patient/timeline", "/patient/prepare", "/patient/care", "/patient/compare"] },
+  doctor: { email: "asha@demo.example.com", pages: ["/doctor", "/doctor/patients", "/doctor/schedule", "/doctor/registers", "/doctor/library", "/doctor/imaging"] },
+  admin: { email: "admin@demo.example.com", pages: ["/admin", "/admin/careflow", "/admin/careflow/method", "/admin/twin", "/admin/governance", "/admin/users", "/admin/departments", "/admin/audit", "/admin/appointments", "/admin/registers", "/admin/library"] },
+  receptionist: { email: "reception@demo.example.com", pages: ["/receptionist", "/receptionist/register", "/receptionist/board", "/receptionist/registers"] },
+  nurse: { email: "nurse@demo.example.com", pages: ["/nurse", "/nurse/ward", "/nurse/board", "/nurse/registers"] },
+  laboratory: { email: "lab@demo.example.com", pages: ["/lab_technician", "/lab_technician/registers"] },
+  pharmacy: { email: "pharmacy@demo.example.com", pages: ["/pharmacist", "/pharmacist/registers"] },
+  billing: { email: "billing@demo.example.com", pages: ["/billing_officer", "/billing_officer/registers"] },
   caregiver: { email: "caregiver@demo.example.com", pages: ["/caregiver"] },
-  operations: { email: "operations@demo.example.com", pages: ["/admin", "/admin/careflow"] },
+  operations: { email: "operations@demo.example.com", pages: ["/admin", "/admin/careflow", "/admin/registers"] },
 };
 
 async function signIn(page: Page, email: string) {

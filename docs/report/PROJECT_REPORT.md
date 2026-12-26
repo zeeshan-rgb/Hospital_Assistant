@@ -8,9 +8,10 @@
 
 ## Abstract
 
-This project is a web platform for a small hospital with separate portals for patients, doctors and
-administrators. It handles appointments without double booking, reads values from laboratory report PDFs,
-supports consultations, and offers an assistant that answers general health questions only from approved
+This project is a web platform for a small hospital with separate portals for ten roles, from patient and
+doctor to reception, nursing, laboratory, pharmacy, billing and caregiver. It follows one visit from arrival
+to bill, handles appointments without double booking, reads values from laboratory report PDFs, supports
+consultations and video visits, runs a simulated copy of the hospital for experiments, and offers an assistant that answers general health questions only from approved
 documents, with citations, in English, Hindi and Telugu. Emergency wording and requests for diagnosis or
 medicines are caught by fixed rules before any language model is involved. The system is a demonstration
 with synthetic data. It is not a medical device and has not been clinically validated.
@@ -25,7 +26,7 @@ questions confidently without showing a source.
 
 ### 1.2 Objectives
 
-1. Role-based portals for patient, doctor and administrator.
+1. Role-based portals for every person involved in a visit, with permissions enforced by the server.
 2. Appointment booking that cannot create overlapping bookings.
 3. Extraction of values from report PDFs exactly as printed, for the patient to check.
 4. An assistant that cites its source, declines without evidence and does not diagnose or prescribe.
@@ -33,7 +34,11 @@ questions confidently without showing a source.
 
 ### 1.3 Scope
 
-Included: the above, hospital figures and a clinic-flow simulation. Excluded: diagnosis, triage,
+Included: the above; reception and queues, nursing intake, doctor orders, laboratory, pharmacy, wards, billing
+and caregiver access; hospital figures, a clinic-flow simulation and a digital twin; scoped assistant agents
+with a governance screen; transcript-to-note drafting; report comparison; an approved-source research library;
+video visits; simulated bedside monitors; a teaching image viewer; and registers for theatre, blood,
+ambulance, incidents, equipment, purchasing, certificates and follow-up. Excluded: diagnosis, triage,
 prescribing by software, payments, integration with any real hospital or government system.
 
 ## 2. Related work and technology
@@ -55,7 +60,11 @@ prescribing by software, payments, integration with any real hospital or governm
 | --- | --- |
 | Patient | register, book and cancel, upload and check reports, ask questions, prepare for visits, consent, export, delete |
 | Doctor | set availability, see own patients, pre-visit summary, record consultation and prescriptions |
-| Administrator | approve doctors, manage users and departments, figures, simulation, audit log |
+| Reception, nursing | register and check in, tokens and queue, intake and vitals, ward moves, handover |
+| Laboratory, pharmacy, billing | sample to verified result, stock and dispensing, bill from visit events |
+| Caregiver | see only what a patient has shared, until it expires or is withdrawn |
+| Operations manager | figures, simulation and digital twin, without patient names |
+| Administrator | approve doctors, manage users, departments and appointments, figures, AI governance, library, audit log |
 
 Status of each requirement: [REQUIREMENTS_TRACEABILITY](../REQUIREMENTS_TRACEABILITY.md).
 
@@ -126,22 +135,42 @@ exclusion constraints reject overlaps even when two requests arrive together.
 a laboratory unit, or a positive/negative result. Values are copied, never judged, and each keeps its
 position on the page for highlighting.
 
-**Assistant.** Passages are searched by vector similarity and then filtered by how many of the question's
-words they contain. The model returns a fixed JSON shape, and an answer is shown only if it cites a
+**Assistant.** A passage is used if it shares enough of the question's words, or is close enough in meaning
+according to a multilingual embedding model that runs on the same computer (`paraphrase-multilingual-MiniLM-L12-v2`,
+Apache-2.0). Without that model, matching is by words only. The language model returns a fixed JSON shape, and an answer is shown only if it cites a
 passage that was actually retrieved.
 
 **Consent.** A doctor sees a patient's reports only with an appointment and consent; AI-assisted summaries
 need a second, separate consent.
+
+**Hospital journey.** A visit moves through fixed stages and an illegal move is refused. A patient sees only
+verified laboratory results; dispensing is refused from expired or insufficient stock; a database constraint
+stops two patients holding one bed; bills are totalled by the server from recorded events.
+
+**Agents.** Fixed rules choose an agent; each may use only its own tools, and a call outside them is refused and
+recorded. The governance screen shows counts, timings and tokens, never question or record text.
+
+**Scribe.** With the patient's consent, a transcript is sorted into a note, or drafted by the model and checked
+for numbers that were never said. The doctor edits and approves it into an unsigned draft; signing is separate.
+
+**Video visits.** The server passes connection details between the two browsers; picture and sound go directly
+between them and are not recorded. No relay server is used, so it works on one machine or network only.
+
+**Registers.** One engine holds the smaller records, each with its own fields, roles, allowed steps and rules,
+for example no overlapping theatre bookings and blood issued only from unexpired units of the identical group.
+
+**Digital twin.** A seeded event-driven model of patients moving through reception, nursing, doctors and other
+desks, written for this project. Assumptions are saved with every run, so a run can be repeated exactly.
 
 **CareFlow.** A seeded queueing model: booked arrivals with no-shows, random walk-ins, variable
 consultation length. The same inputs give the same result.
 
 ## 6. Testing
 
-| Suite | Result on 2026-12-23 |
+| Suite | Result on 2026-12-26 |
 | --- | --- |
-| Backend (`pytest`, language model off) | 290 passed |
-| Browser tests in Microsoft Edge (journey, layout, accessibility, languages, accounts) | 12 passed |
+| Backend (`pytest`, language model off) | 350 passed |
+| Browser tests in Microsoft Edge (journeys, layout, accessibility, languages, accounts, new modules) | 28 passed |
 
 Details: [TEST_PLAN](../TEST_PLAN.md), [UI_QA](../UI_QA.md).
 
@@ -159,6 +188,16 @@ The method and every figure are in [EVALUATION](EVALUATION.md).
 With the language model, 14 of 16 answerable questions cited the expected passage and all 8 unanswerable
 questions were declined.
 
+**Search by meaning** (correct passage first; `backend/evaluation/results_retrieval.json`):
+
+| Questions | Words only | Words and meaning |
+| --- | --- | --- |
+| Used to choose the threshold (26) | 19 | 23 |
+| New, reworded (22) | 2 | 11 |
+
+All 14 unanswerable questions were declined in each set, in both modes. The sets are small and written for this
+project, so this is a comparison between two methods, not an accuracy rate.
+
 ## 8. Security and privacy
 
 See [SECURITY_AND_PRIVACY](../SECURITY_AND_PRIVACY.md). Main controls: Argon2 password hashing, revocable
@@ -169,7 +208,11 @@ encryption at rest, no malware scanning, safety rules not clinician-reviewed.
 ## 9. Limitations
 
 - The knowledge base is short demonstration text written for this project.
-- Search matches words, not meaning.
+- Half of the reworded test questions are still missed.
+- Monitors are simulated; the image viewer reads only uncompressed greyscale files and is not for diagnosis.
+- Video visits have no relay server, and notifications stay inside the application (no e-mail or SMS).
+- Billing has no tax, discount or refund. The FHIR export has not been checked with a validator.
+- Only the patient portal is translated.
 - Safety rules miss wording they do not list.
 - Hindi and Telugu wording has not been checked by a native speaker.
 - Voice was not tried with a real microphone; OCR and Docker deployment were not verified.
@@ -177,8 +220,8 @@ encryption at rest, no malware scanning, safety rules not clinician-reviewed.
 
 ## 10. Future work
 
-Licensed, clinician-reviewed sources; semantic embeddings; clinical review of safety rules; more report
-layouts and OCR testing; ABDM and hospital-system integration; email verification and multi-factor
+Licensed, clinician-reviewed sources; a better embedding model measured on more questions; clinical review of
+safety rules; a relay server for video; real device feeds; more report layouts and OCR testing; ABDM and hospital-system integration; email verification and multi-factor
 sign-in; encryption at rest.
 
 ## 11. Conclusion
@@ -186,7 +229,7 @@ sign-in; encryption at rest.
 The project shows that booking, records, consultation support and a source-bound health assistant can work
 together in one system with server-enforced permissions. Its evaluation also shows where it falls short:
 rule-based safety depends on the wording it anticipates, and word-based search declines some questions it
-could answer. It is a sound base for study and not a system for clinical use.
+could answer, and even with search by meaning many reworded ones are missed. It is a sound base for study and not a system for clinical use.
 
 ## References
 

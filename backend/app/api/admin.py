@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from .. import permissions, schemas, security
 from ..db import get_db
-from ..models import AIMessage, Appointment, AuditLog, Department, Doctor, MedicalRecord, User
+from ..models import AIMessage, Appointment, AuditLog, Department, Doctor, MedicalRecord, User, Visit
 from ..services import analytics, governance, simulation
 from ..services.appointments import notify, tz
 from .paging import Page
@@ -138,6 +138,48 @@ def add_department(body: schemas.DepartmentIn, request: Request, admin: User = D
     security.audit(db, admin, "department.created", "department", department.id, request)
     db.commit()
     return {"id": department.id}
+
+
+@router.put("/departments/{department_id}")
+def edit_department(department_id: int, body: schemas.DepartmentIn, request: Request,
+                    admin: User = Depends(admin_only), db: Session = Depends(get_db)):
+    department = db.get(Department, department_id)
+    if not department:
+        raise HTTPException(404, "Department not found")
+    department.name, department.description = body.name, body.description
+    try:
+        db.flush()
+    except IntegrityError:
+        raise HTTPException(409, "A department with this name already exists")
+    security.audit(db, admin, "department.updated", "department", department_id, request)
+    db.commit()
+    return {"ok": True}
+
+
+@router.delete("/departments/{department_id}")
+def delete_department(department_id: int, request: Request, admin: User = Depends(admin_only),
+                      db: Session = Depends(get_db)):
+    department = db.get(Department, department_id)
+    if not department:
+        raise HTTPException(404, "Department not found")
+    used = db.scalar(select(func.count()).select_from(Doctor).where(Doctor.department_id == department_id))
+    used += db.scalar(select(func.count()).select_from(Visit).where(Visit.department_id == department_id))
+    if used:
+        raise HTTPException(409, "This department has doctors or visits, so it cannot be removed")
+    db.delete(department)
+    security.audit(db, admin, "department.deleted", "department", department_id, request)
+    db.commit()
+    return {"ok": True}
+
+
+@router.get("/appointments")
+def upcoming(db: Session = Depends(get_db)):
+    """Booked appointments from today, so that one can be cancelled. The reason is not shown."""
+    start = datetime.combine(datetime.now(tz()).date(), datetime.min.time(), tz())
+    rows = db.scalars(select(Appointment).where(Appointment.status == "booked", Appointment.starts_at >= start)
+                      .order_by(Appointment.starts_at).limit(200)).unique()
+    return [{"id": a.id, "starts_at": a.starts_at, "patient": a.patient.user.full_name,
+             "doctor": a.doctor.user.full_name} for a in rows]
 
 
 @router.get("/governance")

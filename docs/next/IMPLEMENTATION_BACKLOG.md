@@ -45,6 +45,9 @@ questions are still missed.
 B1-B4 are done (`backend/tests/test_visits.py`, `frontend/e2e/arrival.spec.ts`). Nursing handover, a kiosk
 and waiting-time estimates were not part of them and are not built.
 
+C4-C5, D3-D5 and most of E are done (`backend/tests/test_completion.py`, `frontend/e2e/modules.spec.ts`).
+Not built from E: a kiosk screen. The DICOM viewer reads uncompressed greyscale files only.
+
 ## C. Intelligence
 
 | # | Item | Accepted when |

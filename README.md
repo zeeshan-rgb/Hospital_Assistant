@@ -136,6 +136,18 @@ cd backend; ..\.venv\Scripts\python -m scripts.generate --seed 1 --scenario busy
 
 A sample report for upload is at `data/synthetic_seed_data/sample_lab_report.pdf`.
 
+## Further modules
+
+| Module | Where | Notes |
+| --- | --- | --- |
+| Scribe | doctor, Consultation tab | needs the patient's transcription consent; the doctor approves into an unsigned draft |
+| Compare reports | patient; doctor's Reports tab | values as printed, each linked to its page |
+| Research library | doctor and admin | searches only sources an admin approved; none are shipped |
+| Video visit | patient and doctor, from the appointment | browser to browser, no relay server: one computer or network; needs localhost or https |
+| Simulated monitors | nurse, Wards | generated readings, labelled simulated |
+| Registers | staff, *Registers* | theatre, blood, ambulance, incidents, equipment, purchasing, returns, handover, certificates, follow-up, care plans, trial list, emergency-access drill |
+| Image viewer | doctor | uncompressed greyscale DICOM, opened on the computer, not uploaded; not for diagnosis |
+
 ## Language model (Groq)
 
 Put your key in `.env` as `GROQ_API_KEY=...` and restart the API. The model is `openai/gpt-oss-120b`;

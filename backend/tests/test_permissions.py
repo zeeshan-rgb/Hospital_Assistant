@@ -15,6 +15,16 @@ EMAILS = {"patient": "patient@demo.example.com", "doctor": "asha@demo.example.co
 
 
 def allowed(method: str, path: str) -> set[str]:
+    staff = {"doctor", "admin", "nurse", "receptionist", "lab_technician", "pharmacist", "billing_officer",
+             "operations_manager"}
+    if path == "/api/registers/mine" or path == "/api/comparison":
+        return {"patient"}
+    if path.startswith("/api/registers"):
+        return staff
+    if path.startswith("/api/library"):
+        return {"doctor", "admin"} if method == "GET" else {"admin"}
+    if "/call" in path:
+        return {"patient", "doctor"}
     if method == "POST" and path == "/api/appointments":
         return {"patient"}
     if method == "GET" and path.startswith("/api/records/{record_id}"):
@@ -79,7 +89,8 @@ def test_role_is_refused_everything_it_was_not_given(role, patient, doctor_id):
             continue
         url = path
         for name in ("appointment_id", "patient_id", "record_id", "session_id", "message_id", "consent_id",
-                     "doctor_id", "user_id", "visit_id", "order_id", "admission_id", "invoice_id", "line_id", "grant_id", "run_id", "number", "index"):
+                     "doctor_id", "user_id", "visit_id", "order_id", "admission_id", "invoice_id", "line_id", "grant_id", "run_id", "number", "index",
+                     "item_id", "name", "source_id", "action", "monitor_id", "department_id"):
             url = url.replace("{" + name + "}", "1")
         response = caller.request(method, url, json={}, params={"q": "haemoglobin"} if url.endswith("/search") else None)
         # a record is "not found" rather than "forbidden", so that ids cannot be probed
